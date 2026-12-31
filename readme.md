@@ -1,280 +1,118 @@
-<p align="center">
-  <a href="https://github.com/CodeByAbi">
-    <img
-      src="https://readme-typing-svg.demolab.com/?font=Fira+Code&size=26&duration=3000&pause=900&color=58A6FF&center=true&vCenter=true&multiline=true&width=620&height=140&lines=Abira+Wisnunggal;AI+Engineer+%c2%b7+Machine+Learning;LLM+%c2%b7+RAG+%c2%b7+OCR+%c2%b7+Document+AI;From+data+to+deployed+AI+systems"
-      alt="Animated typing headline: Abira Wisnunggal, AI Engineer and Machine Learning; LLM, RAG, OCR and Document AI; from data to deployed AI systems"
-      width="620"
-    />
-  </a>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/hero-light.svg">
+  <img src="./profile/hero-light.svg" alt="Abira Wisnunggal, AI Engineer" width="100%">
+</picture>
 
-<p align="center">
-  <img src="./profile/hero-divider.svg" alt="" width="100%" />
-</p>
+<br>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/AI%20ENGINEERING-161B22?style=flat-square&logo=huggingface&logoColor=58A6FF" alt="Focus area: AI Engineering" />
-  <img src="https://img.shields.io/badge/MACHINE%20LEARNING-161B22?style=flat-square&logo=kaggle&logoColor=58A6FF" alt="Focus area: Machine Learning" />
-  <img src="https://img.shields.io/badge/LLM%20%26%20RAG-161B22?style=flat-square&logo=ollama&logoColor=58A6FF" alt="Focus area: LLM and RAG" />
-  <img src="https://img.shields.io/badge/DOCUMENT%20AI-161B22?style=flat-square&logo=files&logoColor=58A6FF" alt="Focus area: Document AI" />
-</p>
+[Portfolio](https://abirawisnunggal.pages.dev/) &nbsp;&nbsp; [LinkedIn](https://www.linkedin.com/in/abiwisnu) &nbsp;&nbsp; [Instagram](https://www.instagram.com/abiwisnu)
 
-<p align="center">
-  <a href="https://www.linkedin.com/in/abiwisnu">
-    <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square" alt="LinkedIn profile of Abira Wisnunggal" />
-  </a>
-  <a href="https://www.instagram.com/abiwisnu">
-    <img src="https://img.shields.io/badge/Instagram-E1306C?style=flat-square&logo=instagram&logoColor=white" alt="Instagram profile of Abira Wisnunggal" />
-  </a>
-  <a href="https://github.com/CodeByAbi">
-    <img src="https://img.shields.io/badge/GitHub-30363D?style=flat-square&logo=github&logoColor=white" alt="GitHub profile of Abira Wisnunggal" />
-  </a>
-</p>
+## About me
 
----
+I build LLM applications: systems that find the right context, reason over it, and return an answer through an API that other software can use. Most of my work is in retrieval, Text-to-SQL, and document processing, plus the backend that keeps them running.
 
-## About
+I'm an AI Engineer Intern at Indonesia's National Research and Innovation Agency (BRIN) and a final-year Data Science student at Nusa Mandiri University. I judge a system by how the whole pipeline handles real input, not by whether a notebook ran once.
 
-I'm **Abira Wisnunggal**, a Data Science student working toward **AI Engineering**. My focus is the part of AI work that happens after the model runs: getting the right context to it, and wrapping the whole thing in a service that holds up.
+## Current focus
 
-Most of my projects sit between **LLM applications, retrieval, OCR, and document understanding** on one side, and backend services and data layers on the other. The part I care about is whether the full pipeline answers correctly on real input, not whether a notebook runs once.
+- **Question answering over structured data.** Sending each question to SQL, vector, or knowledge-graph search, whichever can answer it.
+- **Evaluation.** Test sets and regression checks that show whether a change to retrieval or a prompt made answers better or worse.
+- **MLOps and LLMOps.** Still learning: experiment tracking, monitoring, and reproducible deployments.
 
-Alongside that I'm learning the operational side: **MLOps, LLMOps, system design, and model evaluation**. This is still something I'm working through, and most of what I know so far comes from building the projects below.
+## How I approach AI systems
 
-> **Build the model. Engineer the system. Make the intelligence useful.**
+The model is one stage of five. Most of the engineering is in what reaches it and what happens to its output.
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/pipeline-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/pipeline-light.svg">
+  <img src="./profile/pipeline-light.svg" alt="Five stages of an AI system. 1, data ingestion: documents, tables and images are extracted into chunks. 2, knowledge and retrieval: chunks are embedded and the nearest ones to a query become context. 3, intelligence: an LLM loops through reasoning and tools. 4, engineering: an API in front of a queue, workers and storage. 5, evaluation and operations: output is tested against a threshold, then deployed or sent back to retrieval." width="100%">
+</picture>
 
-## Current Focus
+## Featured projects
 
-<table>
-  <tr>
-    <td width="50%">
-      <strong>AI Engineering</strong><br/>
-      Putting models behind APIs, then wiring in retrieval, data, and evaluation.
-    </td>
-    <td width="50%">
-      <strong>LLM Applications</strong><br/>
-      Using a language model inside an application rather than as the whole product.
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <strong>Retrieval-Augmented Generation</strong><br/>
-      Chunking, embeddings, and retrieval quality.
-    </td>
-    <td>
-      <strong>OCR &amp; Document AI</strong><br/>
-      Turning PDFs and images into text a model can retrieve from.
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <strong>Machine Learning &amp; Deep Learning</strong><br/>
-      Regression and classification, neural networks, and computer vision.
-    </td>
-    <td>
-      <strong>MLOps &amp; LLMOps</strong><br/>
-      Currently learning: experiment tracking, evaluation, and reproducibility.
-    </td>
-  </tr>
-</table>
+### [DemoLabs AI Chatbot](https://github.com/CodeByAbi/DemoLabs-AI-Chatbot)
 
----
+A chat backend that answers from documents or from a database. PDF and FAQ datasets go through vector retrieval. SQL datasets go through Text-to-SQL, using similar past queries as examples and allowing only `SELECT` statements. When a result is easier to read as a chart, it draws one. Celery workers handle the slow steps so the API stays responsive. Built during my internship at Nawatech.
 
-## AI Engineering Toolkit
+`Python` `FastAPI` `pgvector` `Azure OpenAI` `Celery` `RabbitMQ` `Redis` `Docker`
 
-<p align="center">
-  <img src="./profile/pipeline.svg" alt="AI engineering path: data, understanding, retrieval, reasoning, serving, operations" width="100%" />
-</p>
+### More work
 
-The interesting part isn't a single model. It's the path from raw information to something you can actually call.
+| Project | What it does | Built with |
+| :-- | :-- | :-- |
+| [Traffic Monitoring System](https://github.com/CodeByAbi/Traffic-Monitoring-System) | Detects vehicles in video and keeps one ID per vehicle across frames, so each is counted once. Builds on an [open-source project by Hassi34](https://github.com/Hassi34/traffic-monitoring-yolov8). | YOLOv8, DeepSORT, OpenCV |
+| [Rainfall Prediction in Australia](https://github.com/CodeByAbi/Rainfall-Prediction-in-Australia) | Predicts next-day rain from about ten years of weather-station data, from cleaning and feature engineering to a neural network and its evaluation. | TensorFlow, Keras, pandas |
+| [Nuxio](https://github.com/CodeByAbi/Nuxio) | A financial planning workspace that forecasts balances and uses an AI assistant to explain them. In progress: the design is documented and the app is at an early stage. | TypeScript, Next.js, Supabase |
 
-**model → retrieval → orchestration → backend → data → deployment**
+[All repositories](https://github.com/CodeByAbi?tab=repositories)
 
----
+## Experience
 
-## Technical Stack
+| Role | Organization | Period |
+| :-- | :-- | :-- |
+| **AI Engineer Intern**<br>Question answering over a bibliometrics database, with Text-to-SQL and query safeguards | National Research and Innovation Agency (BRIN) | Sep 2026 to present |
+| **Data Annotator**<br>Ground-truth road labels for an autonomous driving project | Kupu ID | Aug 2026 to Sep 2026 |
+| **Machine Learning Engineer Intern**<br>DemoLabs AI Chatbot: retrieval, Text-to-SQL, async backend, and automated LLM evaluation | Nawa Darsana Technology (Nawatech) | Oct 2025 to Feb 2026 |
+| **AI Chatbot Development Intern**<br>Intent classification and semantic search for an LLM chatbot | GAO Tek Inc. (remote) | Oct 2025 to Jan 2026 |
+| **Data Scientist Intern**<br>Customer and operational data analysis in Python and SQL | Home Credit Indonesia (remote) | Sep 2025 to Nov 2025 |
+| **Data Analyst**<br>Looker Studio dashboards and a central reporting pipeline | PPM Al Faqih Mandiri | Aug 2023 to Jun 2025 |
 
-### AI / Machine Learning
+## Technical stack
 
-<p>
-  <img src="https://img.shields.io/badge/Python-0D1117?style=flat-square&logo=python&logoColor=3776AB" alt="Python" />
-  <img src="https://img.shields.io/badge/PyTorch-0D1117?style=flat-square&logo=pytorch&logoColor=EE4C2C" alt="PyTorch" />
-  <img src="https://img.shields.io/badge/TensorFlow-0D1117?style=flat-square&logo=tensorflow&logoColor=FF6F00" alt="TensorFlow" />
-  <img src="https://img.shields.io/badge/Keras-0D1117?style=flat-square&logo=keras&logoColor=D00000" alt="Keras" />
-  <img src="https://img.shields.io/badge/scikit--learn-0D1117?style=flat-square&logo=scikitlearn&logoColor=F7931E" alt="scikit-learn" />
-  <img src="https://img.shields.io/badge/Pandas-0D1117?style=flat-square&logo=pandas&logoColor=150458" alt="Pandas" />
-  <img src="https://img.shields.io/badge/NumPy-0D1117?style=flat-square&logo=numpy&logoColor=4D77CF" alt="NumPy" />
-  <img src="https://img.shields.io/badge/SciPy-0D1117?style=flat-square&logo=scipy&logoColor=8CAAE6" alt="SciPy" />
-</p>
+| | |
+| :-- | :-- |
+| **LLM systems** | LLM, RAG, Embeddings, Vector Databases, Text-to-SQL, OCR, Document AI, LLM Evaluation, LangChain, LangGraph, LlamaIndex |
+| **Machine learning** | Python, PyTorch, TensorFlow, Keras, scikit-learn, Pandas, NumPy, SciPy |
+| **Backend and data** | FastAPI, PostgreSQL, pgvector, MySQL, MongoDB, Redis, RabbitMQ, Elasticsearch, Docker |
+| **Tracking and visualization** | MLflow, Streamlit, Matplotlib |
+| **Web** | TypeScript, Node.js, Express.js, Next.js, Tailwind CSS, Prisma |
+| **Cloud and tooling** | AWS, Google Cloud, Vercel, Git, GitHub, Bitbucket |
 
-### LLM / AI Engineering
+## Achievements and certifications
 
-`LLM` · `RAG` · `Embeddings` · `Vector Databases` · `Text-to-SQL` · `OCR` · `Document AI` · `LLM Evaluation`
+**Competitions**
 
-`LangChain` · `LangGraph` · `LlamaIndex` · `FastAPI`
+- Bronze Medal, Pesta Data Nasional x APTIKOM, 2025
+- Top 160 of 448 teams, Satria Data preliminary stage, 2025
+- Top 5, abstract competition, Agentic AI Hackathon, 2025
+- Qualified scientific paper, Bank Indonesia, 2025
+- 3rd place, International Invitational Contest of IoT Technology, 2023
 
-### Data / Backend / Infrastructure
+**Certifications**
 
-<p>
-  <img src="https://img.shields.io/badge/FastAPI-0D1117?style=flat-square&logo=fastapi&logoColor=009688" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/PostgreSQL-0D1117?style=flat-square&logo=postgresql&logoColor=4169E1" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/MySQL-0D1117?style=flat-square&logo=mysql&logoColor=4479A1" alt="MySQL" />
-  <img src="https://img.shields.io/badge/Redis-0D1117?style=flat-square&logo=redis&logoColor=DC382D" alt="Redis" />
-  <img src="https://img.shields.io/badge/RabbitMQ-0D1117?style=flat-square&logo=rabbitmq&logoColor=FF6600" alt="RabbitMQ" />
-  <img src="https://img.shields.io/badge/Docker-0D1117?style=flat-square&logo=docker&logoColor=2496ED" alt="Docker" />
-  <img src="https://img.shields.io/badge/Elasticsearch-0D1117?style=flat-square&logo=elasticsearch&logoColor=005571" alt="Elasticsearch" />
-</p>
+- Associate Data Scientist, BNSP (Indonesia's National Professional Certification Agency)
+- Python Advanced, Skilvul
+- Data Visualization, Dicoding Indonesia
+- Intro to Data Analytics, RevoU
 
-### Data Science / Visualization
+## GitHub activity
 
-<p>
-  <img src="https://img.shields.io/badge/Matplotlib-0D1117?style=flat-square&logo=matplotlib&logoColor=11557C" alt="Matplotlib" />
-  <img src="https://img.shields.io/badge/Streamlit-0D1117?style=flat-square&logo=streamlit&logoColor=FF4B4B" alt="Streamlit" />
-  <img src="https://img.shields.io/badge/MLflow-0D1117?style=flat-square&logo=mlflow&logoColor=0194E2" alt="MLflow" />
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/activity-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/activity-light.svg">
+  <img src="./profile/activity-light.svg" alt="Weekly contributions over the last year, with totals, active days, longest streak and language share. Updated daily." width="100%">
+</picture>
 
-<details>
-<summary><strong>Secondary stack</strong></summary>
+<br><br>
 
-<br/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/github-snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/github-snake.svg">
+  <img src="./profile/github-snake.svg" alt="Animated snake moving across the GitHub contribution graph" width="100%">
+</picture>
 
-**Web / Application:**  
-TypeScript · Node.js · Express.js · Next.js · Tailwind CSS · Prisma
+<br><br>
 
-**Cloud / Deployment:**  
-AWS · Google Cloud · Vercel
+<img src="https://trophy.ryglcloud.net/?username=CodeByAbi&theme=onedark&no-frame=true&no-bg=true&column=4" alt="GitHub trophies" width="70%">
 
-**Development:**  
-Git · GitHub · Bitbucket
+## What I'm building toward
 
-**Databases / Storage:**  
-MongoDB · pgvector
+AI systems I can own from raw data to production: the retrieval and the model, the service around them, and the evaluation that shows they still work after a change. My next step is an AI engineering internship or junior role on a team that ships them.
 
-</details>
+## Get in touch
 
----
+I'm open to AI engineering roles and freelance work. The quickest way to reach me is [LinkedIn](https://www.linkedin.com/in/abiwisnu). My [portfolio](https://abirawisnunggal.pages.dev/) has case studies and my CV.
 
-## Featured AI / ML Projects
-
-A few repositories, and the problem each one was trying to solve.
-
-<table>
-  <tr>
-    <td width="50%">
-      <h3><a href="https://github.com/CodeByAbi/DemoLabs-AI-Chatbot">DemoLabs AI Chatbot</a></h3>
-      <p>
-        A chatbot that routes each question to whichever backend can answer it: document retrieval, <strong>Text-to-SQL</strong>, or OCR, and renders charts when the answer is numeric. Longer jobs run on async workers.
-      </p>
-      <p><sub>Problem → approach:</sub> retrieval, SQL, and document parsing lived in three separate places. Intent routing picks one per request, and async workers keep the slow paths off the request thread.</p>
-      <code>Python</code> · <code>FastAPI</code> · <code>RabbitMQ</code> · <code>Redis</code> · <code>Docker</code>
-    </td>
-    <td width="50%">
-      <h3><a href="https://github.com/CodeByAbi/Traffic-Monitoring-System">Traffic Monitoring System</a></h3>
-      <p>
-        Detects vehicles in video and tracks them across frames, so the same vehicle keeps an ID instead of being counted again on the next frame.
-      </p>
-      <p><sub>Problem → approach:</sub> manual traffic observation. YOLOv8 for detection, DeepSORT to hold an identity across frames.</p>
-      <code>Python</code> · <code>YOLOv8</code> · <code>DeepSORT</code> · <code>OpenCV</code>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <h3><a href="https://github.com/CodeByAbi/Rainfall-Prediction-in-Australia">Rainfall Prediction in Australia</a></h3>
-      <p>
-        Predicts rainfall from weather-station data, covering <strong>EDA, cleaning, feature engineering, model training, tuning, and evaluation</strong>.
-      </p>
-      <p><sub>Problem → approach:</sub> raw observations taken through cleaning and features to a classification model I could actually measure.</p>
-      <code>Python</code> · <code>scikit-learn</code> · <code>Machine Learning</code>
-    </td>
-    <td>
-      <h3><a href="https://github.com/CodeByAbi/Nuxio">Nuxio</a></h3>
-      <p>
-        A budgeting workspace that tracks transactions and forecasts cashflow, with an assistant that answers questions about the numbers.
-      </p>
-      <p><sub>Problem → approach:</sub> budgets, transactions, and forecasts in one place, with an assistant for questions the charts don't answer directly.</p>
-      <code>TypeScript</code> · <code>Next.js</code> · <code>AI Application</code>
-    </td>
-  </tr>
-</table>
-
-<p align="center">
-  <a href="https://github.com/CodeByAbi?tab=repositories">
-    <img src="https://img.shields.io/badge/Explore%20all%20repositories-161B22?style=for-the-badge&logo=github&logoColor=white" alt="Explore all repositories" />
-  </a>
-</p>
-
----
-
-## GitHub Activity
-
-<p align="center">
-  <img src="./profile/activity-trend.svg" alt="Contribution trend over the last 31 days" width="100%" />
-</p>
-
-<p align="center">
-  <img width="49%" src="./profile/stats.svg" alt="GitHub statistics for CodeByAbi" />
-  <img width="49%" src="./profile/activity-summary.svg" alt="Contribution totals for the last 7, 30, 90, and 365 days" />
-</p>
-
-<p align="center">
-  <img width="49%" src="./profile/streak.svg" alt="GitHub contribution streak for CodeByAbi" />
-  <img width="49%" src="./profile/top-langs.svg" alt="Top programming languages for CodeByAbi" />
-</p>
-
-## Contribution Snake
-
-<br/>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="profile/github-snake-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="profile/github-snake.svg">
-    <img alt="GitHub contribution snake animation" src="profile/github-snake.svg">
-  </picture>
-</p>
-
-## GitHub Trophies
-
-<p align="center">
-  <img
-    src="https://trophy.ryglcloud.net/?username=CodeByAbi&theme=onedark&no-frame=true&no-bg=true&column=4"
-    alt="GitHub trophies for CodeByAbi"
-    width="70%"
-  />
-</p>
-
----
-
-## What I'm Building Toward
-
-The direction I'm working toward:
-
-**model → retrieval → orchestration → backend → data → deployment**
-
-I want to keep the data science foundation underneath it. That means working across LLM and RAG systems, OCR and vision, and the API and data layers that hold them together.
-
----
-
-## Get in Touch
-
-<p align="center">
-  <a href="https://www.linkedin.com/in/abiwisnu">
-    <img src="https://img.shields.io/badge/Connect%20on%20LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="Connect on LinkedIn" />
-  </a>
-  <a href="https://www.instagram.com/abiwisnu">
-    <img src="https://img.shields.io/badge/Instagram-111111?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" />
-  </a>
-  <a href="https://github.com/CodeByAbi">
-    <img src="https://img.shields.io/badge/Follow%20CodeByAbi-161B22?style=for-the-badge&logo=github&logoColor=white" alt="GitHub profile" />
-  </a>
-</p>
-
-<p align="center">
-  <img src="https://komarev.com/ghpvc/?username=CodeByAbi&style=flat-square&label=PROFILE+VIEWS&color=58A6FF" alt="GitHub profile views" />
-</p>
-
-<p align="center">
-  <sub>AI Engineering · Machine Learning · LLM · RAG · OCR · Document AI · Data Science</sub>
-</p>
+<img src="https://komarev.com/ghpvc/?username=CodeByAbi&style=flat-square&label=Profile+views&color=555555" alt="Profile views">

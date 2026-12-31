@@ -21,8 +21,8 @@ jobs:
         with:
           github_user_name: CodeByAbi
           outputs: |
-            profile/github-snake.svg
-            profile/github-snake-dark.svg?palette=github-dark
+            profile/github-snake.svg?color_snake=#0a0a0a&color_dots=#ebebeb,#c4c4c4,#929292,#5c5c5c,#1f1f1f
+            profile/github-snake-dark.svg?color_snake=#ffffff&color_dots=#1f2329,#454a51,#767b82,#acb0b5,#e6e8ea
 
       - name: Commit updated snake files
         run: |
