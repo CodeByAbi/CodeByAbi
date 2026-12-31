@@ -1,14 +1,29 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const username = "CodeByAbi";
 const token = process.env.GITHUB_TOKEN;
 const timezone = "Asia/Jakarta";
 
-if (!token) {
-  throw new Error("GITHUB_TOKEN is missing.");
-}
+// Repositories that hold a copy of someone else's project. Their code would
+// otherwise be counted as mine in the language breakdown.
+const vendoredRepositories = new Set(["Agent-Ops"]);
+
+// Notebook size is mostly saved output such as plots, so it says little about code.
+const ignoredLanguages = new Set(["Jupyter Notebook"]);
+
+const themes = {
+  light: { ink: "#0a0a0a", mid: "#5c5c5c", line: "#b4b4b4", ramp: ["#0a0a0a", "#4a4a4a", "#7d7d7d", "#a6a6a6", "#c9c9c9", "#e2e2e2"] },
+  dark: { ink: "#f5f5f5", mid: "#a0a0a0", line: "#555555", ramp: ["#f5f5f5", "#bdbdbd", "#8f8f8f", "#6a6a6a", "#4b4b4b", "#333333"] },
+};
+
+// Outlined Mona Sans, produced by build-identity.py. GitHub blocks web fonts in
+// README images, so text is drawn as paths to match the hero and the pipeline.
+const glyphs = JSON.parse(
+  fs.readFileSync(new URL("./glyphs.json", import.meta.url), "utf8")
+);
 
 function getLocalDate(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -43,111 +58,121 @@ function escapeXml(value) {
   })[char]);
 }
 
-function makeCard(overline, title, items) {
-  const PAD = 28;
-  const INNER = 460 - PAD * 2;
-  const HEADER_H = 92;
-  const FOOTER_H = 34;
-
-  let y = HEADER_H;
-  const rows = items.map((item, index) => {
-    const top = y;
-    const rowH = item.bar ? 78 : 58;
-    const labelY = top + 24;
-    const valueY = top + 29;
-
-    const dot = item.dot
-      ? `<circle cx="${PAD + 4}" cy="${labelY - 4}" r="4" fill="${escapeXml(item.dot)}"/>`
-      : "";
-    const labelX = item.dot ? PAD + 16 : PAD;
-
-    const bar = item.bar
-      ? `<rect x="${PAD}" y="${top + 42}" width="${INNER}" height="6" rx="3" fill="#21262d"/>` +
-        `<rect x="${PAD}" y="${top + 42}" width="${Math.max(4, (INNER * Math.min(100, Math.max(0, item.bar.pct))) / 100).toFixed(1)}" height="6" rx="3" fill="${escapeXml(item.bar.color)}"/>`
-      : "";
-
-    const divider = index > 0
-      ? `<line x1="${PAD}" y1="${top}" x2="${460 - PAD}" y2="${top}" stroke="#1c2128" stroke-width="1"/>`
-      : "";
-
-    y += rowH;
-
-    return `
-      ${divider}
-      ${dot}
-      <text x="${labelX}" y="${labelY}" fill="#9aa4b2" font-size="13">${escapeXml(item.label)}</text>
-      <text x="${460 - PAD}" y="${valueY}" text-anchor="end" fill="#ffffff" font-size="21" font-weight="800">${escapeXml(item.value)}</text>
-      ${bar}
-    `;
-  }).join("");
-
-  const height = y + FOOTER_H;
-
-  return `
-    <svg xmlns="http://www.w3.org/2000/svg" width="460" height="${height}" viewBox="0 0 460 ${height}">
-      <rect width="460" height="${height}" rx="16" fill="#0d1117" stroke="#30363d"/>
-      <rect x="${PAD}" y="24" width="26" height="4" rx="2" fill="#58a6ff"/>
-      <text x="${PAD}" y="48" fill="#58a6ff" font-size="10.5" font-weight="700" letter-spacing="2.5">${escapeXml(overline)}</text>
-      <text x="${PAD}" y="72" fill="#f0f6fc" font-size="21" font-weight="800">${escapeXml(title)}</text>
-      ${rows}
-      <text x="${PAD}" y="${height - 14}" fill="#6e7681" font-size="10" letter-spacing="1">UPDATED DAILY · GITHUB ACTIONS · ${escapeXml(timezone.toUpperCase())}</text>
-    </svg>
-  `;
-}
-
 function sumLast(n, recentDays) {
   return recentDays.slice(-n).reduce((sum, day) => sum + day.contributionCount, 0);
 }
 
-function makeTrend(title, days, generatedLabel) {
-  const W = 1200;
-  const H = 320;
-  const padL = 56;
-  const padR = 28;
-  const padT = 56;
-  const padB = 48;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
+function createTypesetter() {
+  const defs = new Map();
+  const measure = (text, size, style = "r") =>
+    [...text].reduce((w, c) => w + (glyphs[style][c] ?? glyphs[style]["?"])[0], 0) * size / 1000;
 
-  const max = Math.max(1, ...days.map((d) => d.contributionCount));
-  const n = days.length;
-  const stepX = n > 1 ? plotW / (n - 1) : 0;
-  const yFor = (count) => padT + plotH - (count / max) * plotH;
-  const xFor = (i) => padL + i * stepX;
+  const draw = (text, x, y, size, fill, style = "r", anchor = "start") => {
+    const offset = { start: 0, middle: 0.5, end: 1 }[anchor] * measure(text, size, style);
+    let cursor = 0;
+    let uses = "";
+    for (const char of text) {
+      const [advance, outline] = glyphs[style][char] ?? glyphs[style]["?"];
+      if (outline) {
+        const id = `${style}${char.codePointAt(0)}`;
+        defs.set(id, outline);
+        uses += `<use href="#${id}" x="${cursor}"/>`;
+      }
+      cursor += advance;
+    }
+    return `<g transform="translate(${(x - offset).toFixed(1)} ${y}) scale(${size / 1000})" fill="${fill}">${uses}</g>`;
+  };
 
-  const linePath = days
-    .map((d, i) => `${i === 0 ? "M" : "L"}${xFor(i).toFixed(1)},${yFor(d.contributionCount).toFixed(1)}`)
-    .join(" ");
-  const areaPath = `${linePath} L${xFor(n - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L${xFor(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+  const renderDefs = () =>
+    `<defs>${[...defs].map(([id, d]) => `<path id="${id}" d="${d}"/>`).join("")}</defs>`;
 
-  const gridSteps = 4;
-  const gridlines = Array.from({ length: gridSteps + 1 }, (_, g) => {
-    const value = Math.round((max * g) / gridSteps);
-    const y = yFor((max * g) / gridSteps);
-    return `
-      <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#21262d" stroke-width="1"/>
-      <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#8b949e" font-size="12">${value}</text>
-    `;
-  }).join("");
+  return { draw, measure, renderDefs };
+}
 
-  const first = days[0]?.date ?? "";
-  const last = days[n - 1]?.date ?? "";
-  const peak = days.reduce((a, b) => (b.contributionCount > a.contributionCount ? b : a), days[0]);
+function toWeeks(days) {
+  const weeks = [];
+  for (let end = days.length; end > 0; end -= 7) {
+    const week = days.slice(Math.max(0, end - 7), end);
+    weeks.unshift({ start: week[0].date, count: sumLast(7, week) });
+  }
+  return weeks;
+}
 
-  return `
-    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
-      <rect width="1200" height="320" rx="16" fill="#0d1117" stroke="#30363d"/>
-      <text x="32" y="38" fill="#58a6ff" font-size="19" font-weight="700">${escapeXml(title)}</text>
-      <text x="1168" y="38" text-anchor="end" fill="#8b949e" font-size="12">${escapeXml(first)} → ${escapeXml(last)}</text>
-      ${gridlines}
-      <path d="${areaPath}" fill="#58a6ff" opacity="0.15"/>
-      <path d="${linePath}" fill="none" stroke="#58a6ff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${days.map((d, i) => `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(d.contributionCount).toFixed(1)}" r="3" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"><title>${escapeXml(d.date)}: ${d.contributionCount} contributions</title></circle>`).join("")}
-      <text x="${padL}" y="${H - 16}" fill="#8b949e" font-size="12">${escapeXml(first)}</text>
-      <text x="${W - padR}" y="${H - 16}" text-anchor="end" fill="#8b949e" font-size="12">${escapeXml(last)}</text>
-      <text x="${W / 2}" y="${H - 16}" text-anchor="middle" fill="#8b949e" font-size="12">Peak ${peak.contributionCount} on ${escapeXml(peak.date)} · ${escapeXml(generatedLabel)}</text>
-    </svg>
-  `;
+const plural = (n, word) => `${word}${n === 1 ? "" : "s"}`;
+
+export function renderActivity({ days, total, activeDays, longestStreak, languages }, theme) {
+  const { ink, mid, line, ramp } = theme;
+  const { draw, measure, renderDefs } = createTypesetter();
+  const W = 1000;
+  const H = 460;
+  const baseline = 190;
+  const plotHeight = 140;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const parts = [];
+
+  // One bar per week. Empty weeks keep a tick so gaps read as zero, not as missing data.
+  const weeks = toWeeks(days);
+  const max = Math.max(1, ...weeks.map((week) => week.count));
+  const step = W / weeks.length;
+  const barWidth = step - 5;
+  const peak = weeks.findIndex((week) => week.count === max);
+  let previousMonth = weeks[0].start.slice(5, 7);
+  weeks.forEach((week, i) => {
+    const x = i * step;
+    const h = week.count > 0 ? Math.max(4, (week.count / max) * plotHeight) : 2;
+    parts.push(
+      `<rect x="${x.toFixed(1)}" y="${(baseline - h).toFixed(1)}" width="${barWidth.toFixed(1)}" height="${h.toFixed(1)}" fill="${week.count > 0 ? ink : line}"/>`
+    );
+    const month = week.start.slice(5, 7);
+    if (month !== previousMonth) {
+      parts.push(draw(months[Number(month) - 1], x, baseline + 28, 17, mid));
+      previousMonth = month;
+    }
+  });
+  if (peak >= 0) {
+    const label = `${max} in one week`;
+    const half = measure(label, 17) / 2;
+    const x = Math.min(W - half, Math.max(half, peak * step + barWidth / 2));
+    parts.push(draw(label, x, baseline - plotHeight - 12, 17, mid, "r", "middle"));
+  }
+
+  const facts = [
+    [total, `${plural(total, "contribution")} in a year`],
+    [sumLast(90, days), "in the last 90 days"],
+    [activeDays, `active ${plural(activeDays, "day")}`],
+    [longestStreak, "longest streak, in days"],
+  ];
+  facts.forEach(([value, label], i) => {
+    parts.push(draw(value.toLocaleString("en-US"), i * 250, 284, 38, ink, "b"));
+    parts.push(draw(label, i * 250, 312, 18, mid));
+  });
+
+  // Languages: one bar that always adds up to 100%.
+  parts.push(draw("Source code by language, notebooks not counted", 0, 368, 18, mid));
+  let x = 0;
+  let labelX = 0;
+  languages.forEach(({ label, pct }, i) => {
+    const width = (W * pct) / 100;
+    parts.push(
+      `<rect x="${x.toFixed(1)}" y="386" width="${Math.max(1, width - 3).toFixed(1)}" height="14" fill="${ramp[i]}"/>`
+    );
+    x += width;
+    const text = `${label} ${pct.toFixed(0)}%`;
+    parts.push(`<rect x="${labelX.toFixed(1)}" y="426" width="12" height="12" fill="${ramp[i]}"/>`);
+    parts.push(draw(text, labelX + 20, 438, 17, mid));
+    labelX += 20 + measure(text, 17) + 26;
+  });
+
+  const summary =
+    `${total} contributions in the last 365 days on ${activeDays} active days, ` +
+    `longest streak ${longestStreak} days. Languages: ` +
+    languages.map(({ label, pct }) => `${label} ${pct.toFixed(0)}%`).join(", ") + ".";
+
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d">` +
+    `<title id="t">GitHub activity of ${username}</title><desc id="d">${escapeXml(summary)}</desc>` +
+    `${renderDefs()}${parts.join("")}</svg>\n`
+  );
 }
 
 function writeSvgSafe(filePath, svg) {
@@ -182,6 +207,10 @@ async function githubGraphQL(query, variables = {}) {
 }
 
 async function main() {
+  if (!token) {
+    throw new Error("GITHUB_TOKEN is missing.");
+  }
+
   const today = getLocalDate();
   const fromDate = shiftDate(today, -364);
 
@@ -227,26 +256,6 @@ async function main() {
   );
 
   const activeDays = recentDays.filter((day) => day.contributionCount > 0).length;
-  const avgPerActiveDay = activeDays > 0 ? (total / activeDays).toFixed(1) : "0.0";
-
-  const countByDate = new Map(
-    recentDays.map((day) => [day.date, day.contributionCount])
-  );
-
-  // If today has no contributions yet, count the streak through yesterday.
-  const streakEnd =
-    (countByDate.get(today) ?? 0) > 0
-      ? today
-      : shiftDate(today, -1);
-
-  let currentStreak = 0;
-
-  if ((countByDate.get(streakEnd) ?? 0) > 0) {
-    for (let date = streakEnd; ; date = shiftDate(date, -1)) {
-      if ((countByDate.get(date) ?? 0) === 0) break;
-      currentStreak++;
-    }
-  }
 
   let longestStreak = 0;
   let runningStreak = 0;
@@ -278,7 +287,6 @@ async function main() {
                 size
                 node {
                   name
-                  color
                 }
               }
             }
@@ -292,110 +300,50 @@ async function main() {
     login: username,
   });
 
-  const repositories = languageData.user.repositories.nodes;
+  const repositories = languageData.user.repositories.nodes.filter(
+    (repo) => !vendoredRepositories.has(repo.name)
+  );
   const languageTotals = new Map();
   let totalBytes = 0;
 
   for (const repo of repositories) {
     for (const edge of repo.languages.edges) {
       const name = edge.node.name;
-      const previous = languageTotals.get(name) ?? {
-        bytes: 0,
-        color: edge.node.color || "#8b949e",
-      };
-
-      previous.bytes += edge.size;
-      languageTotals.set(name, previous);
+      if (ignoredLanguages.has(name)) continue;
+      languageTotals.set(name, (languageTotals.get(name) ?? 0) + edge.size);
       totalBytes += edge.size;
     }
   }
 
-  const topLanguages = [...languageTotals.entries()]
-    .map(([name, data]) => ({
-      label: name,
-      pct: totalBytes > 0 ? (data.bytes / totalBytes) * 100 : 0,
-      value: totalBytes > 0
-        ? `${((data.bytes / totalBytes) * 100).toFixed(1)}%`
-        : "0.0%",
-      color: data.color,
-      bytes: data.bytes,
-    }))
-    .sort((a, b) => b.bytes - a.bytes)
-    .slice(0, 5);
+  const ranked = [...languageTotals]
+    .map(([label, bytes]) => ({ label, pct: (bytes / totalBytes) * 100 }))
+    .sort((a, b) => b.pct - a.pct);
+  const languages = ranked.slice(0, 5).filter(({ pct }) => pct >= 1);
+  const rest = 100 - languages.reduce((sum, { pct }) => sum + pct, 0);
+  if (languages.length > 0 && rest >= 0.5) {
+    languages.push({ label: "Other", pct: rest });
+  }
 
-  const generatedLabel = `Generated ${today} · ${timezone}`;
-  const last31 = recentDays.slice(-31);
+  const activity = { days: recentDays, total, activeDays, longestStreak, languages };
 
   fs.mkdirSync("profile", { recursive: true });
-
-  writeSvgSafe(
-    path.join("profile", "stats.svg"),
-    makeCard("OVERVIEW", "GitHub Contributions", [
-      {
-        label: "Contributions · Last 365 Days",
-        value: total.toLocaleString("en-US"),
-      },
-      {
-        label: "Active Days · Last 365 Days",
-        value: `${activeDays} days`,
-      },
-      {
-        label: "Average · Per Active Day",
-        value: `${avgPerActiveDay}`,
-      },
-    ])
-  );
-
-  writeSvgSafe(
-    path.join("profile", "streak.svg"),
-    makeCard("CONSISTENCY", "Contribution Streak", [
-      { label: "Current Streak", value: `${currentStreak} days` },
-      { label: "Longest · Last 365 Days", value: `${longestStreak} days` },
-    ])
-  );
-
-  writeSvgSafe(
-    path.join("profile", "top-langs.svg"),
-    makeCard(
-      "STACK FOCUS",
-      "Top Languages",
-      topLanguages.length > 0
-        ? topLanguages.map(({ label, value, pct, color }) => ({
-            label,
-            value,
-            dot: color,
-            bar: { pct, color },
-          }))
-        : [{ label: "No language data available", value: "—" }]
-    )
-  );
-
-  writeSvgSafe(
-    path.join("profile", "activity-trend.svg"),
-    makeTrend("Activity Trend · Last 31 Days", last31, generatedLabel)
-  );
-
-  writeSvgSafe(
-    path.join("profile", "activity-summary.svg"),
-    makeCard("VELOCITY", "Activity Summary", [
-      { label: "Last 7 Days", value: sumLast(7, recentDays).toLocaleString("en-US") },
-      { label: "Last 30 Days", value: sumLast(30, recentDays).toLocaleString("en-US") },
-      { label: "Last 90 Days", value: sumLast(90, recentDays).toLocaleString("en-US") },
-      { label: "Last 365 Days", value: total.toLocaleString("en-US") },
-    ])
-  );
+  for (const [name, theme] of Object.entries(themes)) {
+    writeSvgSafe(path.join("profile", `activity-${name}.svg`), renderActivity(activity, theme));
+  }
 
   console.log(`Updated statistics for ${username}`);
   console.log(`Contributions in last 365 days: ${total}`);
-  console.log(`Active days: ${activeDays} (avg ${avgPerActiveDay}/day)`);
-  console.log(`Current streak: ${currentStreak} days`);
+  console.log(`Active days: ${activeDays}`);
   console.log(`Longest streak in last 365 days: ${longestStreak} days`);
-  console.log(`Last 7/30/90 days: ${sumLast(7, recentDays)}/${sumLast(30, recentDays)}/${sumLast(90, recentDays)}`);
   console.log(`Repositories analyzed: ${repositories.length}`);
-  console.log("Top languages:", topLanguages.map((lang) => lang.label).join(", "));
+  console.log("Languages:", languages.map(({ label, pct }) => `${label} ${pct.toFixed(1)}%`).join(", "));
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+export { themes };
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
