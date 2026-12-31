@@ -40,35 +40,59 @@ A chat backend that answers from documents or from a database. PDF and FAQ datas
 
 ### More work
 
-| Project | What it does | Built with |
-| :-- | :-- | :-- |
-| [Traffic Monitoring System](https://github.com/CodeByAbi/Traffic-Monitoring-System) | Detects vehicles in video and keeps one ID per vehicle across frames, so each is counted once. Builds on an [open-source project by Hassi34](https://github.com/Hassi34/traffic-monitoring-yolov8). | YOLOv8, DeepSORT, OpenCV |
-| [Rainfall Prediction in Australia](https://github.com/CodeByAbi/Rainfall-Prediction-in-Australia) | Predicts next-day rain from about ten years of weather-station data, from cleaning and feature engineering to a neural network and its evaluation. | TensorFlow, Keras, pandas |
-| [Nuxio](https://github.com/CodeByAbi/Nuxio) | A financial planning workspace that forecasts balances and uses an AI assistant to explain them. In progress: the design is documented and the app is at an early stage. | TypeScript, Next.js, Supabase |
+**[Traffic Monitoring System](https://github.com/CodeByAbi/Traffic-Monitoring-System)**<br>
+Detects vehicles in video and keeps one ID per vehicle across frames, so each is counted once. Builds on an [open-source project by Hassi34](https://github.com/Hassi34/traffic-monitoring-yolov8).<br>
+`YOLOv8` `DeepSORT` `OpenCV`
+
+**[Rainfall Prediction in Australia](https://github.com/CodeByAbi/Rainfall-Prediction-in-Australia)**<br>
+Predicts next-day rain from about ten years of weather-station data, from cleaning and feature engineering to a neural network and its evaluation.<br>
+`TensorFlow` `Keras` `pandas`
+
+**[Nuxio](https://github.com/CodeByAbi/Nuxio)** (in progress)<br>
+A financial planning workspace designed to forecast balances and have an AI assistant explain them. The design is documented and the app is at an early stage.<br>
+`TypeScript` `Next.js` `Supabase`
 
 [All repositories](https://github.com/CodeByAbi?tab=repositories)
 
 ## Experience
 
-| Role | Organization | Period |
-| :-- | :-- | :-- |
-| **AI Engineer Intern**<br>Question answering over a bibliometrics database, with Text-to-SQL and query safeguards | National Research and Innovation Agency (BRIN) | Sep 2026 to present |
-| **Data Annotator**<br>Ground-truth road labels for an autonomous driving project | Kupu ID | Aug 2026 to Sep 2026 |
-| **Machine Learning Engineer Intern**<br>DemoLabs AI Chatbot: retrieval, Text-to-SQL, async backend, and automated LLM evaluation | Nawa Darsana Technology (Nawatech) | Oct 2025 to Feb 2026 |
-| **AI Chatbot Development Intern**<br>Intent classification and semantic search for an LLM chatbot | GAO Tek Inc. (remote) | Oct 2025 to Jan 2026 |
-| **Data Scientist Intern**<br>Customer and operational data analysis in Python and SQL | Home Credit Indonesia (remote) | Sep 2025 to Nov 2025 |
-| **Data Analyst**<br>Looker Studio dashboards and a central reporting pipeline | PPM Al Faqih Mandiri | Aug 2023 to Jun 2025 |
+**AI Engineer Intern**, National Research and Innovation Agency (BRIN)<br>
+Sep 2026 to present. Question answering over a bibliometrics database, with Text-to-SQL and query safeguards.
+
+**Data Annotator**, Kupu ID<br>
+Aug 2026 to Sep 2026. Ground-truth road labels for an autonomous driving project.
+
+**Machine Learning Engineer Intern**, Nawa Darsana Technology (Nawatech)<br>
+Oct 2025 to Feb 2026. DemoLabs AI Chatbot: retrieval, Text-to-SQL, async backend, and automated LLM evaluation.
+
+**AI Chatbot Development Intern**, GAO Tek Inc. (remote)<br>
+Oct 2025 to Jan 2026. Intent classification and semantic search for an LLM chatbot.
+
+**Data Scientist Intern**, Home Credit Indonesia (remote)<br>
+Sep 2025 to Nov 2025. Customer and operational data analysis in Python and SQL.
+
+**Data Analyst**, PPM Al Faqih Mandiri<br>
+Aug 2023 to Jun 2025. Looker Studio dashboards and a central reporting pipeline.
 
 ## Technical stack
 
-| | |
-| :-- | :-- |
-| **LLM systems** | LLM, RAG, Embeddings, Vector Databases, Text-to-SQL, OCR, Document AI, LLM Evaluation, LangChain, LangGraph, LlamaIndex |
-| **Machine learning** | Python, PyTorch, TensorFlow, Keras, scikit-learn, Pandas, NumPy, SciPy |
-| **Backend and data** | FastAPI, PostgreSQL, pgvector, MySQL, MongoDB, Redis, RabbitMQ, Elasticsearch, Docker |
-| **Tracking and visualization** | MLflow, Streamlit, Matplotlib |
-| **Web** | TypeScript, Node.js, Express.js, Next.js, Tailwind CSS, Prisma |
-| **Cloud and tooling** | AWS, Google Cloud, Vercel, Git, GitHub, Bitbucket |
+**LLM systems**<br>
+LLM, RAG, Embeddings, Vector Databases, Text-to-SQL, OCR, Document AI, LLM Evaluation, LangChain, LangGraph, LlamaIndex
+
+**Machine learning**<br>
+Python, PyTorch, TensorFlow, Keras, scikit-learn, Pandas, NumPy, SciPy
+
+**Backend and data**<br>
+FastAPI, PostgreSQL, pgvector, MySQL, MongoDB, Redis, RabbitMQ, Elasticsearch, Docker
+
+**Tracking and visualization**<br>
+MLflow, Streamlit, Matplotlib
+
+**Web**<br>
+TypeScript, Node.js, Express.js, Next.js, Tailwind CSS, Prisma
+
+**Cloud and tooling**<br>
+AWS, Google Cloud, Vercel, Git, GitHub, Bitbucket
 
 ## Achievements and certifications
 
@@ -117,6 +141,6 @@ AI systems I can own from raw data to production: the retrieval and the model, t
 
 ## Get in touch
 
-I'm open to AI engineering roles and freelance work. The quickest way to reach me is [LinkedIn](https://www.linkedin.com/in/abiwisnu). My [portfolio](https://abirawisnunggal.pages.dev/) has case studies and my CV.
+I'm open to AI engineering roles and freelance work. Reach me on [LinkedIn](https://www.linkedin.com/in/abiwisnu). My [portfolio](https://abirawisnunggal.pages.dev/) has case studies and my CV.
 
 <img src="https://komarev.com/ghpvc/?username=CodeByAbi&style=flat-square&label=Profile+views&color=555555" alt="Profile views">
