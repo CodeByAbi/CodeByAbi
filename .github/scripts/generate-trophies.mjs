@@ -45,7 +45,9 @@ const recolor = (theme) =>
         .replace(/(fill=")(#[0-9a-f]{3,6})"/gi, (match, start, hex) => {
           const colour = roles[hex.toUpperCase()];
           return colour ? `${start}${colour}"` : match;
-        });
+        })
+        // Long rank names overrun the 110 px cell and get clipped, so squeeze them to fit.
+        .replace(/(<text [^>]*y="85"[^>]*)>([^<]{20,})</g, '$1 textLength="106" lengthAdjust="spacingAndGlyphs">$2<');
     })
     .join("");
 
