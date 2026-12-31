@@ -1,4 +1,4 @@
-// Saves the GitHub trophies as ink-on-paper SVGs for light and dark mode. If the
+// Saves the GitHub trophies in the profile palette for light and dark mode. If the
 // trophy service is down, the script fails and the last good files stay in place.
 import fs from "node:fs";
 
@@ -15,21 +15,41 @@ if (/<script|<foreignObject|\son\w+=|(?:href|src)=["'](?!#)/i.test(source)) {
   throw new Error("Trophy SVG contains active or external content. Not saving it.");
 }
 
-const luminance = (hex) => {
-  const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
-  const [r, g, b] = full.match(/../g).map((c) => parseInt(c, 16));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+// Same palette as the themes in generate-stats.mjs.
+const themes = {
+  light: { ink: "#171B22", mid: "#5B5F67", S: "#E45745", A: "#E6B84A", B: "#2864DC", C: "#43866B" },
+  dark: { ink: "#F5F4EF", mid: "#A6A8A6", S: "#EE6D5C", A: "#E6B84A", B: "#6A96F0", C: "#5FAA8C" },
 };
+const PAPER = "#F5F4EF";
+const INK = "#171B22";
 
-// Map each tone onto a line between two palette colours, darkest source tone first.
-const recolor = (from, to) =>
-  source.replace(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi, (_, hex) => {
-    const k = luminance(hex) / 255;
-    return "#" + from.map((v, i) => Math.round(v + (to[i] - v) * k).toString(16).padStart(2, "0")).join("");
-  });
+// Colour by role: each trophy (a 110 px nested <svg>) takes the accent of its rank.
+const recolor = (theme) =>
+  source
+    .split(/(?=<svg\s+x="\d+"\s+y="\d+"\s+width="110")/)
+    .map((block) => {
+      const id = block.match(/<linearGradient id="([^"]+)"/)?.[1];
+      // SECRET and S, SS, SSS are the top ranks; AA and AAA share the A colour.
+      const accent = (id && theme[id[0]]) || theme.mid;
+      const roles = {
+        "#111": theme.ink, // title
+        "#666": theme.mid, // rank name and points
+        "#8E8680": accent, // progress bar
+        "#FFF": PAPER, // disc behind the rank letter
+        "#4D4D4D": INK, // rank letter
+        "#535353": theme.mid, // laurel
+        "#AFAFAF": accent, // second, smaller cup
+      };
+      return block
+        .replace(/(<stop[^>]*stop-color=")#[0-9a-f]{3,6}"/gi, `$1${accent}"`)
+        .replace(/(fill=")(#[0-9a-f]{3,6})"/gi, (match, start, hex) => {
+          const colour = roles[hex.toUpperCase()];
+          return colour ? `${start}${colour}"` : match;
+        });
+    })
+    .join("");
 
-const INK = [0x17, 0x1b, 0x22];
-const PAPER = [0xf5, 0xf4, 0xef];
-fs.writeFileSync("profile/trophies-light.svg", recolor(INK, [0xe3, 0xe1, 0xd8]));
-fs.writeFileSync("profile/trophies-dark.svg", recolor(PAPER, [0x2f, 0x34, 0x3c]));
+for (const [name, theme] of Object.entries(themes)) {
+  fs.writeFileSync(`profile/trophies-${name}.svg`, recolor(theme));
+}
 console.log("Updated trophies.");
