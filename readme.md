@@ -1,12 +1,10 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./profile/hero-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./profile/hero-light.svg">
-  <img src="./profile/hero-light.svg" alt="Abira Wisnunggal, AI Engineer" width="100%">
-</picture>
+<img src="./profile/hero.svg" alt="Abira Wisnunggal, AI Engineer" width="100%">
 
 <br>
 
-[Portfolio](https://abirawisnunggal.pages.dev/) &nbsp;&nbsp; [LinkedIn](https://www.linkedin.com/in/abiwisnu) &nbsp;&nbsp; [Instagram](https://www.instagram.com/abiwisnu)
+<a href="https://abirawisnunggal.pages.dev/"><img src="./profile/link-portfolio.svg" alt="Portfolio" height="40"></a>
+<a href="https://www.linkedin.com/in/abiwisnu"><img src="./profile/link-linkedin.svg" alt="LinkedIn" height="40"></a>
+<a href="https://www.instagram.com/abiwisnu"><img src="./profile/link-instagram.svg" alt="Instagram" height="40"></a>
 
 ## About me
 
@@ -24,11 +22,9 @@ I'm an AI Engineer Intern at Indonesia's National Research and Innovation Agency
 
 The model is one stage of five. Most of the engineering is in what reaches it and what happens to its output.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./profile/pipeline-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./profile/pipeline-light.svg">
-  <img src="./profile/pipeline-light.svg" alt="Five stages of an AI system. 1, data ingestion: documents, tables and images are extracted into chunks. 2, knowledge and retrieval: chunks are embedded and the nearest ones to a query become context. 3, intelligence: an LLM loops through reasoning and tools. 4, engineering: an API in front of a queue, workers and storage. 5, evaluation and operations: output is tested against a threshold, then deployed or sent back to retrieval." width="100%">
-</picture>
+<img src="./profile/pipeline.svg" alt="Five stages of an AI system. 1, data ingestion: documents, tables and images are extracted into chunks. 2, knowledge and retrieval: chunks are embedded and the nearest ones to a query become context. 3, intelligence: an LLM loops through reasoning and tools. 4, engineering: an API in front of a queue, workers and storage. 5, evaluation and operations: output is tested against a threshold, then deployed or sent back to retrieval." width="100%">
+
+<img src="./profile/divider.svg" alt="" width="100%">
 
 ## Featured projects
 
@@ -74,6 +70,8 @@ Sep 2025 to Nov 2025. Customer and operational data analysis in Python and SQL.
 **Data Analyst**, PPM Al Faqih Mandiri<br>
 Aug 2023 to Jun 2025. Looker Studio dashboards and a central reporting pipeline.
 
+<img src="./profile/divider.svg" alt="" width="100%">
+
 ## Technical stack
 
 **LLM systems**<br>
@@ -111,15 +109,13 @@ AWS, Google Cloud, Vercel, Git, GitHub, Bitbucket
 - Data Visualization, Dicoding Indonesia
 - Intro to Data Analytics, RevoU
 
+<img src="./profile/divider.svg" alt="" width="100%">
+
 ## GitHub activity
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./profile/activity-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./profile/activity-light.svg">
-  <img src="./profile/activity-light.svg" alt="Weekly contributions over the last year, with totals, active days, longest streak and language share. Updated daily." width="100%">
-</picture>
+<img src="./profile/activity.svg" alt="Weekly contributions over the last year, with totals, active days, longest streak and language share. Updated daily." width="100%">
 
-<br><br>
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/github-snake-dark.svg">
@@ -127,13 +123,11 @@ AWS, Google Cloud, Vercel, Git, GitHub, Bitbucket
   <img src="./profile/github-snake.svg" alt="Animated snake moving across the GitHub contribution graph" width="100%">
 </picture>
 
-<br><br>
+<br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./profile/trophies-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./profile/trophies-light.svg">
-  <img src="./profile/trophies-light.svg" alt="GitHub trophies" width="560">
-</picture>
+<img src="./profile/trophies.svg" alt="GitHub trophies" width="100%">
+
+<img src="./profile/divider.svg" alt="" width="100%">
 
 ## What I'm building toward
 
@@ -141,6 +135,10 @@ AI systems I can own from raw data to production: the retrieval and the model, t
 
 ## Get in touch
 
-I'm open to AI engineering roles and freelance work. Reach me on [LinkedIn](https://www.linkedin.com/in/abiwisnu). My [portfolio](https://abirawisnunggal.pages.dev/) has case studies and my CV.
+I'm open to AI engineering roles and freelance work. My portfolio has case studies and my CV.
 
-<img src="https://komarev.com/ghpvc/?username=CodeByAbi&style=flat-square&label=Profile+views&color=555555" alt="Profile views">
+<a href="https://abirawisnunggal.pages.dev/"><img src="./profile/link-portfolio.svg" alt="Portfolio" height="40"></a>
+<a href="https://www.linkedin.com/in/abiwisnu"><img src="./profile/link-linkedin.svg" alt="LinkedIn" height="40"></a>
+<a href="https://www.instagram.com/abiwisnu"><img src="./profile/link-instagram.svg" alt="Instagram" height="40"></a>
+
+<img src="https://komarev.com/ghpvc/?username=CodeByAbi&style=flat-square&label=Profile+views&color=d62828" alt="Profile views">

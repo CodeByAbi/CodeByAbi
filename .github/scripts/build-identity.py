@@ -1,5 +1,5 @@
-"""Builds the hand-designed SVGs of the profile: hero, pipeline and the glyph set
-used by generate-stats.mjs. Run by hand after a design change; CI never runs it.
+"""Builds the hand-designed SVGs of the profile: hero, pipeline, link buttons,
+divider and the glyph set used by the daily scripts. Run by hand after a design change; CI never runs it.
 
 GitHub blocks web fonts inside README images, so all text is drawn as outlines.
 Mona Sans (SIL OFL 1.1) is the source typeface and is not stored in this repo:
@@ -7,10 +7,11 @@ Mona Sans (SIL OFL 1.1) is the source typeface and is not stored in this repo:
     npm pack @fontsource-variable/mona-sans && tar xzf fontsource-variable-*.tgz
     pip install fonttools brotli
     python .github/scripts/build-identity.py \
-        package/files/mona-sans-latin-standard-normal.woff2
+        package/files/mona-sans-latin-standard-normal.woff2 \
+        package/files/mona-sans-latin-standard-italic.woff2
 """
 import json
-import random
+import re
 import sys
 from pathlib import Path
 
@@ -19,15 +20,15 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "profile"
-THEMES = {
-    # ink: text and main lines / mid: secondary text / line: quiet structure / paper: page colour
-    "light": dict(ink="#0a0a0a", mid="#5c5c5c", line="#b4b4b4", paper="#ffffff"),
-    "dark": dict(ink="#f5f5f5", mid="#a0a0a0", line="#555555", paper="#0d1117"),
-}
-STYLES = {"r": dict(wght=430, wdth=100), "b": dict(wght=680, wdth=108)}
+C = dict(
+    navy="#101820", graphite="#252a30", steel="#4a525b", silver="#a7adb4", white="#f5f3ef",
+    red="#d62828", orange="#f05a28", amber="#f2b544",
+)
+# r: supporting text / b: slanted display text. The third value picks the font file.
+STYLES = {"r": (450, 100, 0), "b": (820, 106, 1)}
+SLANT = 0.207  # tan of the italic angle, shared by every cut and stripe
 
-font = TTFont(sys.argv[1])
-cmap = font.getBestCmap()
+fonts = [TTFont(f) for f in sys.argv[1:3]]
 _sets = {}
 
 
@@ -47,12 +48,12 @@ class PathPen(BasePen):
     def _closePath(self): self.d.append("Z")
 
 
-def glyph(ch, wght, wdth, scale=1, x=0, y=0):
-    key = (round(wght), round(wdth, 2))
+def glyph(ch, wght, wdth, face=0, scale=1, x=0, y=0):
+    key = (round(wght), round(wdth, 2), face)
     if key not in _sets:
-        _sets[key] = font.getGlyphSet(location=dict(wght=key[0], wdth=key[1]))
+        _sets[key] = fonts[face].getGlyphSet(location=dict(wght=key[0], wdth=key[1]))
     gs = _sets[key]
-    g = gs[cmap[ord(ch)]]
+    g = gs[fonts[face].getBestCmap()[ord(ch)]]
     pen = PathPen(gs, scale, x, y)
     g.draw(pen)
     return g.width, "".join(pen.d)
@@ -65,82 +66,127 @@ def write(name, svg):
 
 # ---------------------------------------------------------------- hero
 
-def fit_width(ch, wght, slot):
-    """Width-axis value at which this weight fills the same slot as the final letter."""
-    lo, hi = 75.0, 125.0
-    for _ in range(8):
-        m = (lo + hi) / 2
-        lo, hi = (m, hi) if glyph(ch, wght, m)[0] < slot else (lo, m)
-    return round((lo + hi) / 2, 1)
+def slab(x, y, w, h, fill, extra=""):
+    """A bar cut at the italic angle: the one shape shared by all assets."""
+    k = h * SLANT
+    return f'<path d="M{x + k:.1f} {y}h{w}l{-k:.1f} {h}h{-w}z" fill="{fill}"{extra}'
+
+
+def animate(attr, times, values, dur, begin=0, repeat=False, ease=".16 1 .3 1", mode="spline", kind=None):
+    tag = "animateTransform" if kind else "animate"
+    out = (f'<{tag} attributeName="{attr}"' + (f' type="{kind}"' if kind else "")
+           + f' begin="{begin}s" dur="{dur}s" calcMode="{mode}"'
+           f' keyTimes="{";".join(f"{t / dur:.4f}".rstrip("0").rstrip(".") for t in times)}"'
+           f' values="{";".join(map(str, values))}"')
+    if mode == "spline":
+        out += f' keySplines="{";".join([ease] * (len(times) - 1))}"'
+    return out + (' repeatCount="indefinite"' if repeat else "") + "/>"
+
+
+def ink(d):
+    """Left and right edge of an outline, so lines align on ink and not on side bearings."""
+    xs = [int(v) for v in re.findall(r"(-?\d+) -?\d+", d)]
+    return min(xs), max(xs)
 
 
 def hero():
-    rng = random.Random(7)
-    W, FINAL, WDTH, TRACK = 1200, 800, 112, -14
-    second = "Wisnunggal"
-    units = sum(glyph(c, FINAL, WDTH)[0] + TRACK for c in second) - TRACK
-    size = W / units
-    INTRO, LOOP, START = 3.6, 12.0, 6.0
-    letters, n = [], 0
-    for word, base in (("Abira", 170), (second, 382)):
-        x = 0
+    W, H, PAD, TRACK = 1200, 640, 48, -10
+    LOOP = 9
+    # ABIRA heats up from red to white, WISNUNGGAL cools down from amber to red.
+    lines = [("ABIRA", 125, 288, ["red", "orange", "amber", "white"]),
+             ("WISNUNGGAL", 75, 492, ["amber", "amber", "orange", "red"])]
+    moving, still, clips, n = "", "", "", 0
+    for li, (word, wdth, base, heat) in enumerate(lines):
+        heat = [C[c] for c in heat]
+        final = heat[-1]
+        adv = sum(glyph(c, 900, wdth, 1)[0] + TRACK for c in word[:-1])
+        left = ink(glyph(word[0], 900, wdth, 1)[1])[0]
+        right = adv + ink(glyph(word[-1], 900, wdth, 1)[1])[1]
+        size = (W - 2 * PAD) / (right - left)
+        cap = 729 * size
+        clips += (f'<clipPath id="line{li}"><path d="M0 {base - cap - 6:.0f}H{W}V{base + 6}H0z"/></clipPath>')
+        moving += f'<g clip-path="url(#line{li})">'
+        outline, x = "", PAD - left * size
         for ch in word:
-            slot = glyph(ch, FINAL, WDTH)[0]
-
-            def at(w):
-                wd = WDTH if w == FINAL else fit_width(ch, w, slot)
-                adv, _ = glyph(ch, w, wd)
-                return glyph(ch, w, wd, size, x + (slot - adv) / 2 * size, base)[1]
-
-            # Weights start at the minimum, overshoot, and settle: a damped oscillation.
-            j = lambda a: rng.randint(-a, a)
-            ws = [200, 200, 860 + j(40), 460 + j(120), 850 + j(40), 700 + j(50), FINAL, FINAL]
-            d = n * 0.055
-            ts = [0, d, d + .55, d + 1.1, d + 1.65, d + 2.15, d + 2.6, INTRO]
-            # Then one slow ripple per loop, plus a two-frame weight glitch on three letters.
-            t0 = 1.5 + n * 0.09
-            lw = [FINAL, FINAL, 330, FINAL, FINAL]
-            lt = [0, t0, t0 + .7, t0 + 1.5, LOOP]
-            if n in (3, 8, 12):
-                g = 7.5 + (0.05 if n == 8 else 0)
-                lw[4:4] = [FINAL, 200, 200, 900, 900, FINAL]
-                lt[4:4] = [g, g + .001, g + .1, g + .101, g + .18, g + .181]
-            cache = {w: at(w) for w in {*ws, *lw}}
-            ease = lambda k: ";".join([".45 0 .3 1"] * (k - 1))
-
-            def anim(w, t, dur, extra):
-                return (f'<animate attributeName="d" dur="{dur}s" {extra} calcMode="spline" '
-                        f'keyTimes="{";".join(f"{v / dur:.5f}".rstrip("0").rstrip(".") or "0" for v in t)}" '
-                        f'keySplines="{ease(len(t))}" values="{";".join(cache[v] for v in w)}"/>')
-
-            letters.append((cache[FINAL],
-                            f'<path d="{cache[FINAL]}">'
-                            f'<animate attributeName="opacity" dur="{d + .3:.2f}s" values="0;0;1" '
-                            f'keyTimes="0;{d / (d + .3):.3f};1"/>'
-                            + anim(ws, ts, INTRO, 'begin="0s"')
-                            + anim(lw, lt, LOOP, f'begin="{START}s" repeatCount="indefinite"')
-                            + "</path>"))
+            slot, d = glyph(ch, 900, wdth, 1, size, x, base)
+            thin_w = glyph(ch, 200, wdth, 1)[0]
+            thin = glyph(ch, 200, wdth, 1, size, x + (slot - thin_w) * size / 2, base)[1]
+            outline += d
+            # Dark first. Then each letter rises out of its line, gains weight and
+            # runs through the heat colours to its resting one.
+            t = .5 + n * .085
+            end = 3.2
+            moving += (
+                f'<path d="{d}" fill="{final}">'
+                + animate("transform", [0, t, t + .8, end], [f"{-SLANT * (cap + 14):.0f} {cap + 14:.0f}"] * 2 + ["0 0"] * 2, end, kind="translate")
+                + animate("d", [0, t + .1, t + .95, end], [thin, thin, d, d], end, ease=".6 0 .2 1")
+                + animate("fill", [0, t + .3, t + .75, t + 1.15, t + 1.55, end + .1],
+                          [heat[0], heat[0], heat[1], heat[2], final, final], end + .1, ease=".4 0 .6 1")
+                + "</path>")
             x += (slot + TRACK) * size
             n += 1
-    # Subtitle: right-aligned on the first baseline.
-    sub, s = "AI Engineer", 0.066
-    x = W - sum(glyph(c, 480, 100)[0] for c in sub) * s
-    subtitle = ""
+        moving += "</g>"
+        still += f'<path d="{outline}" fill="{final}"/>'
+
+    # Light sweep: the livery itself crosses the letters, visible only inside them.
+    sweep = ('<g clip-path="url(#name)"><g>'
+             + slab(-520, 0, 210, H, C["orange"], "/>") + slab(-312, 0, 120, H, C["amber"], "/>")
+             + slab(-194, 0, 46, H, C["white"], "/>")
+             + animate("transform", [0, 1.9, LOOP], ["0 0", "1860 0", "1860 0"], LOOP, 3.5, True, ".5 0 .3 1", kind="translate")
+             + "</g></g>")
+
+    # Glitch: two slices of the name slip sideways for three frames, then lock back.
+    # It fires once as the colours settle, then once per loop.
+    glitch = ""
+    for k, (y, h, dx) in enumerate(((168, 30, 26), (404, 24, -22))):
+        clips += f'<clipPath id="cut{k}"><path d="M0 {y}H{W}V{y + h}H0z"/></clipPath>'
+        slip = [f"{dx} 0", f"{-dx // 2} 0", f"{dx // 3} 0", "0 0"]
+        first, later = 2.72 + k * .05, 9.4 + k * .05
+
+        def fire(attr, times, values, kind=None):
+            return (animate(attr, times + [.3], values, .3, first, mode="discrete", kind=kind)
+                    + animate(attr, times + [LOOP], values, LOOP, later, True, mode="discrete", kind=kind))
+
+        glitch += (f'<g opacity="0"><path d="M0 {y}H{W}V{y + h}H0z" fill="{C["navy"]}"/>'
+                   f'<g clip-path="url(#cut{k})"><g><use href="#still"/>'
+                   + fire("transform", [0, .07, .14], slip, "translate")
+                   + "</g></g>" + fire("opacity", [0, .21], [1, 0, 0]) + "</g>")
+
+    # Subtitle under the name, wiped in; the livery runs from it to the edge.
+    sub, s = "AI ENGINEER", .068
+    x = PAD - ink(glyph("A", 640, 118, 1)[1])[0] * s
+    title = ""
     for c in sub:
-        adv, p = glyph(c, 480, 100, s, x, 170)
-        subtitle += p
-        x += adv * s
-    for theme, c in THEMES.items():
-        write(f"hero-{theme}.svg",
-              f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 440" width="{W}" height="440" '
-              f'role="img" aria-labelledby="t" fill="{c["ink"]}">'
-              '<title id="t">Abira Wisnunggal, AI Engineer</title>'
-              "<style>.still{display:none}@media (prefers-reduced-motion:reduce)"
-              "{.still{display:inline}.move{display:none}}</style>"
-              f'<g class="move">{"".join(m for _, m in letters)}'
-              f'<path d="{subtitle}"><animate attributeName="opacity" dur="3.4s" '
-              'keyTimes="0;.7;1" values="0;0;1"/></path></g>'
-              f'<path class="still" d="{"".join(p for p, _ in letters)}{subtitle}"/></svg>')
+        adv, p = glyph(c, 640, 118, 1, s, x, 580)
+        title += p
+        x += (adv + 60) * s
+    clips += ('<clipPath id="wipe">' + slab(0, 510, 1200, 100, "#fff", ">")
+              + animate("transform", [0, 3, 3.9], ["-1260 0", "-1260 0", "0 0"], 3.9, ease=".5 0 .1 1", kind="translate")
+              + "</path></clipPath>")
+    y, h, right = 580 - 50, 50, W - PAD
+    x0 = x + 40
+    red, orange = (right - x0) * .72, (right - x0) * .14
+    w3 = right - x0 - red - orange - 20 - h * SLANT
+    bars = (slab(x0, y, red, h, C["red"], "/>")
+            + slab(x0 + red + 10, y, orange, h, C["orange"], "/>")
+            + slab(x0 + red + orange + 20, y, w3, h, C["amber"], "/>"))
+    clips += f'<clipPath id="bars">{bars}</clipPath>'
+    # Ambient: a slow highlight travels along the livery between sweeps.
+    run = ('<g clip-path="url(#bars)">' + slab(x0 - 160, y, 110, h, C["orange"], ">")
+           + animate("transform", [0, 3.2, 4.5], ["0 0", f"{right - x0 + 200:.0f} 0", f"{right - x0 + 200:.0f} 0"], 4.5, 4.5, True, ".4 0 .6 1", kind="translate")
+           + "</path></g>")
+    footer = f'<path d="{title}" fill="{C["white"]}"/>{bars}'
+
+    write("hero.svg",
+          f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t">'
+          '<title id="t">Abira Wisnunggal, AI Engineer</title>'
+          "<style>.still{display:none}@media (prefers-reduced-motion:reduce){.still{display:inline}.move{display:none}}</style>"
+          f'<defs><g id="still">{still}</g>{clips}'
+          f'<clipPath id="name">{re.sub(r" fill=.[^>]*?/>", "/>", still)}</clipPath>'
+          '</defs>'
+          f'<path d="M0 0H{W}V{H}H0z" fill="{C["navy"]}"/>'
+          f'<g class="move">{moving}{sweep}{glitch}<g clip-path="url(#wipe)">{footer}{run}</g></g>'
+          f'<g class="still"><use href="#still"/>{footer}</g></svg>')
 
 
 # ------------------------------------------------------------ pipeline
@@ -151,18 +197,18 @@ class Text:
     def __init__(self):
         self.defs = {}
 
-    def __call__(self, s, x, y, size, style="r", fill="ink", anchor="start"):
-        adv = [glyph(c, **STYLES[style])[0] for c in s]
+    def __call__(self, s, x, y, size, style="r", fill="white", anchor="start"):
+        adv = [glyph(c, *STYLES[style])[0] for c in s]
         k = size / 1000
         x -= {"start": 0, "middle": .5, "end": 1}[anchor] * sum(adv) * k
         out, cx = "", 0
         for ch, a in zip(s, adv):
             if ch != " ":
                 gid = f"{style}{ord(ch)}"
-                self.defs[gid] = glyph(ch, **STYLES[style])[1]
+                self.defs[gid] = glyph(ch, *STYLES[style])[1]
                 out += f'<use href="#{gid}" x="{cx}"/>'
             cx += a
-        return f'<g transform="translate({x:.1f} {y}) scale({k:g})" fill="{{{fill}}}">{out}</g>'
+        return f'<g transform="translate({x:.1f} {y}) scale({k:g})" fill="{C[fill]}">{out}</g>'
 
 
 STAGES = [
@@ -176,109 +222,139 @@ STAGES = [
 
 def pipeline():
     t = Text()
-    ROW, H, CX = 212, 1070, 712
+    W, H, ROW, CX = 1200, 1216, 224, 850
     o = []
 
-    def path(d, stroke="ink", w=2, extra=""):
-        o.append(f'<path d="{d}" fill="none" stroke="{{{stroke}}}" stroke-width="{w}" {extra}/>')
+    def path(d, stroke="silver", w=2.5, extra=""):
+        o.append(f'<path d="{d}" fill="none" stroke="{C[stroke]}" stroke-width="{w}" {extra}/>')
 
     def note(s, x, y, anchor="start"):
-        o.append(t(s, x, y, 17, "r", "mid", anchor))
+        o.append(t(s, x, y, 20, "r", "silver", anchor))
 
+    def bar(x, y, w, h, fill):
+        o.append(slab(x, y, w, h, C[fill], "/>"))
+
+    # Graphite carries the reading column, navy the machine. The cut follows the italic angle.
+    o.append(f'<path d="M0 0H{W}V{H}H0z" fill="{C["navy"]}"/>')
+    o.append(f'<path d="M0 0H{470 + H * SLANT / 2:.0f}L{470 - H * SLANT / 2:.0f} {H}H0z" fill="{C["graphite"]}"/>')
     for i, (num, name, items) in enumerate(STAGES):
-        y = i * ROW
-        if i:
-            path(f"M0 {y}H400", "line", 1)
-        o.append(t(num, 0, y + 46, 25, "r", "mid"))
-        o.append(t(name, 48, y + 46, 27, "b"))
+        y = 48 + i * ROW
+        o.append(t(num, 44, y + 50, 62, "b", "red"))
+        words = name.split(" & ")
+        o.append(t(words[0] + (" &" if len(words) > 1 else ""), 150, y + 28, 32, "b"))
+        if len(words) > 1:
+            o.append(t(words[1], 150, y + 64, 32, "b"))
+        top = y + (102 if len(words) > 1 else 66)
         for k, item in enumerate(items):
-            o.append(t(item, 48, y + 84 + k * 30, 21, "r", "mid"))
+            o.append(t(item, 150, top + k * 30, 23, "r", "silver"))
 
-    # 01 Three unlike sources are reduced to one stream of equal chunks.
-    path("M572 18h38l14 14v44h-52zM610 18v14h14M582 44h32M582 54h32M582 64h20")
-    path("M682 24h60v48h-60zM682 40h60M682 56h60M702 24v48M722 24v48")
-    path("M800 24h56v48h-56zM800 62l18-18 14 14 8-8 16 16")
-    o.append('<circle cx="842" cy="38" r="4" fill="{ink}"/>')
-    note("Documents", 598, 100, "middle")
-    note("Tables", 712, 100, "middle")
-    note("Images", 828, 100, "middle")
-    path(f"M598 112C598 140 {CX} 128 {CX} 156M{CX} 112V156M828 112C828 140 {CX} 128 {CX} 156")
-    xs = [CX + (k - 3) * 44 for k in range(7)]
-    path(f"M{xs[0]} 172V156H{xs[-1]}V172" + "".join(f"M{x} 156V172" for x in xs[1:-1]))
+    # 01 Three unlike sources are cut into equal chunks.
+    path("M664 44h42l16 16v48h-58zM706 44v16h16M675 74h36M675 85h36M675 96h22", "white")
+    path(f"M{CX - 34} 50h68v54h-68zM{CX - 34} 68h68M{CX - 34} 86h68M{CX - 12} 50v54M{CX + 11} 50v54", "white")
+    path("M974 50h66v54h-66zM974 94l21-21 17 17 10-10 18 18", "white")
+    o.append(f'<circle cx="1024" cy="65" r="4.5" fill="{C["white"]}"/>')
+    for s_, x in (("Documents", 693), ("Tables", CX), ("Images", 1007)):
+        note(s_, x, 134, "middle")
+    path(f"M693 148C693 178 {CX} 164 {CX} 194M{CX} 148V194M1007 148C1007 178 {CX} 164 {CX} 194")
+    xs = [CX + (k - 3) * 52 for k in range(7)]
+    path(f"M{xs[0]} 214V194H{xs[-1]}V214" + "".join(f"M{x} 194V214" for x in xs[1:-1]))
     for x in xs:
-        o.append(f'<rect x="{x - 15}" y="172" width="30" height="14" fill="{{ink}}"/>')
-    note("Chunks", 868, 185)
+        bar(x - 20, 214, 36, 18, "amber")
+    note("Chunks", xs[-1] + 36, 230)
 
-    # 02 Chunks become points. A query keeps its nearest neighbours and drops the rest.
-    pts = [(566, 292), (618, 330), (676, 286), (706, 334), (752, 296), (822, 322), (862, 280)]
-    near, q = {2, 3, 4}, (718, 304)
-    for x, (px, py) in zip(xs, pts):
-        path(f"M{x} 186C{x} 236 {px} 232 {px} {py}", "line", 1.25)
-    o.append(f'<circle cx="{q[0]}" cy="{q[1]}" r="52" fill="none" stroke="{{ink}}" stroke-width="2" stroke-dasharray="5 5"/>')
+    # 02 Chunks become points. The query keeps the nearest and drops the rest.
+    pts = [(678, 352), (738, 398), (806, 338), (842, 402), (900, 352), (980, 386), (1030, 334)]
+    near, q = {2, 3, 4}, (CX + 4, 366)
+    for k, (x, (px, py)) in enumerate(zip(xs, pts)):
+        path(f"M{x} 232C{x} 292 {px} 288 {px} {py}", "amber" if k in near else "steel", 2 if k in near else 1.5)
+    o.append(f'<circle cx="{q[0]}" cy="{q[1]}" r="62" fill="none" stroke="{C["orange"]}" stroke-width="2.5" stroke-dasharray="6 6"/>')
     for k, (px, py) in enumerate(pts):
-        o.append(f'<circle cx="{px}" cy="{py}" r="6" fill="{{{"ink" if k in near else "paper"}}}" '
-                 f'stroke="{{{"ink" if k in near else "line"}}}" stroke-width="2"/>')
-    path(f"M{q[0] - 7} {q[1]}h14M{q[0]} {q[1] - 7}v14", "ink", 2)
-    note("Query", 782, 366)
-    path("M776 358L727 312", "mid", 1)
-    note("The nearest chunks", CX + 22, 408)
-    note("become the context", CX + 22, 430)
+        o.append(f'<circle cx="{px}" cy="{py}" r="7.5" fill="{C["amber" if k in near else "navy"]}" '
+                 f'stroke="{C["amber" if k in near else "steel"]}" stroke-width="2.5"/>')
+    path(f"M{q[0] - 8} {q[1]}h16M{q[0]} {q[1] - 8}v16", "white", 2.5)
+    path(f"M{q[0] + 12} {q[1] + 10}L926 436", "silver", 1.25)
+    note("Query", 932, 446)
+    note("Nearest chunks", CX + 26, 484)
+    note("become the context", CX + 26, 509)
 
-    # 03 Context enters the model; the agent loops through tools until it can answer.
-    path(f"M{CX} 356V474")
-    o.append(f'<circle cx="{CX}" cy="516" r="42" fill="{{ink}}"/>')
-    o.append(t("LLM", CX, 524, 23, "b", "paper", "middle"))
-    for x, label, edge, rim in ((540, "Reason", 636, CX - 43), (788, "Tools", 788, CX + 43)):
+    # 03 The loudest moment: the model, looping through reasoning and tools.
+    path(f"M{CX} 428V548")
+    o.append(f'<circle cx="{CX}" cy="596" r="50" fill="{C["red"]}"/>')
+    o.append(t("LLM", CX - 1, 605, 28, "b", "white", "middle"))
+    for x, label, edge, rim in ((642, "Reason", 754, CX - 51), (946, "Tools", 946, CX + 51)):
         out = 1 if edge > rim else -1
-        path(f"M{x} 497h96v38h-96z")
-        o.append(t(label, x + 48, 522, 18, "r", "ink", "middle"))
-        path(f"M{rim} 508H{edge - out * 3}M{edge - out * 10} 502l{out * 7} 6 {-out * 7} 6"
-             f"M{edge} 526H{rim}M{rim + out * 7} 520l{-out * 7} 6 {out * 7} 6")
-    note("Loops until it can", CX + 22, 596)
-    note("answer the question", CX + 22, 618)
-    path(f"M{CX} 558V672")
+        path(f"M{x} 574h112v44h-112z", "white")
+        o.append(t(label, x + 56, 603, 21, "r", "white", "middle"))
+        path(f"M{rim} 587H{edge - out * 3}M{edge - out * 11} 580l{out * 8} 7 {-out * 8} 7"
+             f"M{edge} 606H{rim}M{rim + out * 9} 599l{-out * 8} 7 {out * 8} 7", "orange")
+    note("Loops until it can", CX + 26, 690)
+    note("answer the question", CX + 26, 715)
+    path(f"M{CX} 646V764")
 
-    # 04 One contract in front, separate workers behind, other systems at the edges.
-    o.append(f'<rect x="556" y="672" width="312" height="34" fill="{{ink}}"/>')
-    o.append(t("API", CX, 695, 19, "b", "paper", "middle"))
-    for x, label in ((604, "Queue"), (CX, "Workers"), (820, "Storage")):
-        path(f"M{x} 706V732M{x - 48} 732h96v38h-96zM{x} 770V796")
-        o.append(t(label, x, 757, 18, "r", "ink", "middle"))
-    path(f"M604 796H820M{CX} 796V864H564V958")
-    path("M868 689H918", "ink", 2, 'stroke-dasharray="5 5"')
-    note("Clients", 924, 695)
+    # 04 One contract in front, separate workers behind.
+    bar(660, 764, 372, 40, "white")
+    o.append(t("API", CX, 792, 25, "b", "navy", "middle"))
+    for x, label in ((716, "Queue"), (CX, "Workers"), (984, "Storage")):
+        path(f"M{x} 804V832M{x - 56} 832h112v44h-112zM{x} 876V904")
+        o.append(t(label, x, 861, 21, "r", "white", "middle"))
+    path(f"M716 904H984M{CX} 904V980H672V1086")
+    path("M1040 784H1070", "silver", 2.5, 'stroke-dasharray="6 6"')
+    note("Clients", 1078, 791)
 
-    # 05 Output is measured against a threshold. Passing ships, failing goes back to retrieval.
-    path("M556 972H868", "line", 1.25)
-    path("M556 926H868", "mid", 1.25, 'stroke-dasharray="5 5"')
-    path("M564 958L604 944 640 950 676 914 712 896 748 908 784 940 820 906 860 900", "ink", 2.5, 'stroke-linejoin="round"')
-    o.append('<circle cx="784" cy="940" r="6" fill="{paper}" stroke="{ink}" stroke-width="2"/>')
-    note("Threshold", 548, 932, "end")
-    path("M860 900V1006M853 999l7 8 7-8")
-    o.append(f'<rect x="800" y="1010" width="120" height="36" fill="{{ink}}"/>')
-    o.append(t("Deploy", 860, 1034, 19, "b", "paper", "middle"))
-    path("M790 943C830 962 900 958 960 958H990V304H790", "ink", 2, 'stroke-dasharray="5 5"')
-    path("M800 297L789 304 800 311")
-    note("Failures return", 978, 848, "end")
-    note("to retrieval", 978, 870, "end")
+    # 05 Measured against a threshold. Passing ships, failing goes back to retrieval.
+    path("M664 1050H1040", "steel", 2, 'stroke-dasharray="6 6"')
+    note("Threshold", 652, 1057, "end")
+    path("M672 1086L722 1070 762 1078 806 1034 850 1012 894 1028 938 1066 982 1026 1030 1018", "white", 3.5, 'stroke-linejoin="round"')
+    path("M1030 1018V1124M1022 1116l8 9 8-9")
+    bar(956, 1130, 148, 46, "red")
+    o.append(t("Deploy", 1034, 1162, 25, "b", "white", "middle"))
+    back = "M946 1070C990 1092 1080 1088 1120 1088H1160V366H934"
+    o.append(f'<path d="{back}" fill="none" stroke="{C["orange"]}" stroke-width="2.5" stroke-dasharray="6 6">'
+             '<animate class="m" attributeName="stroke-dashoffset" from="12" to="0" dur="1.2s" repeatCount="indefinite"/></path>')
+    path("M944 358l-10 8 10 8", "orange")
+    o.append(f'<circle cx="938" cy="1066" r="7.5" fill="{C["navy"]}" stroke="{C["orange"]}" stroke-width="3"/>')
+    note("Failures return", 1144, 962, "end")
+    note("to retrieval", 1144, 987, "end")
 
-    body = "".join(o)
+    # Orange means motion: one request travels from context to evaluation.
+    route = f"M{CX} 428V980H672V1086"
+    o.append(f'<circle class="dot" r="7" fill="{C["orange"]}"><animateMotion path="{route}" dur="6s" repeatCount="indefinite" '
+             'calcMode="spline" keyTimes="0;1" keySplines=".4 0 .6 1"/></circle>')
+
     defs = "".join(f'<path id="{k}" d="{d}"/>' for k, d in sorted(t.defs.items()))
     desc = " ".join(f"{n}. {name}: {', '.join(i)}." for n, name, i in STAGES).replace("&", "and")
-    for theme, c in THEMES.items():
-        b = body
-        for k, v in c.items():
-            b = b.replace("{" + k + "}", v)
-        write(f"pipeline-{theme}.svg",
-              f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 {H}" width="1000" height="{H}" '
-              f'role="img" aria-labelledby="t d"><title id="t">How an AI system fits together</title>'
-              f'<desc id="d">{desc}</desc><defs>{defs}</defs>{b}</svg>')
+    write("pipeline.svg",
+          f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+          f'role="img" aria-labelledby="t d"><title id="t">How an AI system fits together</title><desc id="d">{desc}</desc>'
+          "<style>@media (prefers-reduced-motion:reduce){.dot{display:none}}</style>"
+          f'<defs>{defs}</defs>{"".join(o)}</svg>')
+
+
+# ------------------------------------------------------ links, divider
+
+def links():
+    for name, fill, ink in (("Portfolio", "red", "white"), ("LinkedIn", "graphite", "white"), ("Instagram", "graphite", "white")):
+        t = Text()
+        w = round(sum(glyph(c, *STYLES["b"])[0] for c in name) * .021) + 56
+        label = t(name, w / 2, 31, 21, "b", ink, "middle")
+        defs = "".join(f'<path id="{k}" d="{d}"/>' for k, d in t.defs.items())
+        k = 48 * SLANT
+        write(f"link-{name.lower()}.svg",
+              f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} 48" width="{w}" height="48" role="img" aria-label="{name}">'
+              f'<defs>{defs}</defs>{slab(0, 0, round(w - k, 1), 48, C[fill], "/>")}{label}</svg>')
+
+
+def divider():
+    write("divider.svg",
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 12" width="1200" height="12" aria-hidden="true">'
+          + slab(0, 0, 1010, 12, C["red"], "/>") + slab(1018, 0, 110, 12, C["orange"], "/>")
+          + slab(1136, 0, 61, 12, C["amber"], "/>") + "</svg>")
 
 
 # -------------------------------------------------------------- glyphs
 
 def glyph_set():
-    data = {k: {chr(c): glyph(chr(c), **v) for c in range(32, 127)} for k, v in STYLES.items()}
+    data = {k: {chr(c): glyph(chr(c), *v) for c in range(32, 127)} for k, v in STYLES.items()}
     path = Path(__file__).with_name("glyphs.json")
     path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     print(f"glyphs.json: {path.stat().st_size / 1024:.1f} KB")
@@ -286,4 +362,6 @@ def glyph_set():
 
 hero()
 pipeline()
+links()
+divider()
 glyph_set()

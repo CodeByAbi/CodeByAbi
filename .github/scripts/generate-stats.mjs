@@ -14,10 +14,12 @@ const vendoredRepositories = new Set(["Agent-Ops"]);
 // Notebook size is mostly saved output such as plots, so it says little about code.
 const ignoredLanguages = new Set(["Jupyter Notebook"]);
 
-const themes = {
-  light: { ink: "#0a0a0a", mid: "#5c5c5c", line: "#b4b4b4", ramp: ["#0a0a0a", "#4a4a4a", "#7d7d7d", "#a6a6a6", "#c9c9c9", "#e2e2e2"] },
-  dark: { ink: "#f5f5f5", mid: "#a0a0a0", line: "#555555", ramp: ["#f5f5f5", "#bdbdbd", "#8f8f8f", "#6a6a6a", "#4b4b4b", "#333333"] },
+const palette = {
+  navy: "#101820", graphite: "#252a30", steel: "#4a525b", silver: "#a7adb4",
+  iron: "#727a83", white: "#f5f3ef", red: "#d62828", orange: "#f05a28", amber: "#f2b544",
 };
+const ramp = ["red", "orange", "amber", "silver", "iron", "steel"].map((name) => palette[name]);
+const slant = 0.207; // same cut as the hero and the pipeline
 
 // Outlined Mona Sans, produced by build-identity.py. GitHub blocks web fonts in
 // README images, so text is drawn as paths to match the hero and the pipeline.
@@ -100,67 +102,81 @@ function toWeeks(days) {
 
 const plural = (n, word) => `${word}${n === 1 ? "" : "s"}`;
 
-export function renderActivity({ days, total, activeDays, longestStreak, languages }, theme) {
-  const { ink, mid, line, ramp } = theme;
+function slab(x, y, width, height, fill) {
+  const k = height * slant;
+  return `<path d="M${(x + k).toFixed(1)} ${y.toFixed(1)}h${width.toFixed(1)}l${(-k).toFixed(1)} ${height.toFixed(1)}h${(-width).toFixed(1)}z" fill="${fill}"/>`;
+}
+
+export function renderActivity({ days, total, activeDays, longestStreak, languages }) {
+  const { navy, graphite, steel, silver, white, red, orange } = palette;
   const { draw, measure, renderDefs } = createTypesetter();
-  const W = 1000;
-  const H = 460;
-  const baseline = 190;
+  const W = 1200;
+  const H = 640;
+  const PAD = 48;
+  const inner = W - 2 * PAD;
+  const baseline = 380;
   const plotHeight = 140;
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const parts = [];
+  const parts = [
+    `<path d="M0 0H${W}V${H}H0z" fill="${navy}"/>`,
+    `<path d="M0 0H${W}V170H0z" fill="${graphite}"/>`,
+  ];
+
+  // Headline figures. The yearly total leads; the rest support it.
+  const facts = [
+    [total, `${plural(total, "contribution")} in a year`, PAD],
+    [sumLast(90, days), "in the last 90 days", 440],
+    [activeDays, `active ${plural(activeDays, "day")}`, 720],
+    [longestStreak, "longest streak, in days", 930],
+  ];
+  facts.forEach(([value, label, x], i) => {
+    parts.push(draw(value.toLocaleString("en-US"), x, 100, i === 0 ? 86 : 54, i === 0 ? red : white, "b"));
+    parts.push(draw(label, x, 138, 21, silver));
+  });
 
   // One bar per week. Empty weeks keep a tick so gaps read as zero, not as missing data.
   const weeks = toWeeks(days);
   const max = Math.max(1, ...weeks.map((week) => week.count));
-  const step = W / weeks.length;
-  const barWidth = step - 5;
+  const step = (inner - plotHeight * slant) / weeks.length;
+  const barWidth = step - 6;
   const peak = weeks.findIndex((week) => week.count === max);
   let previousMonth = weeks[0].start.slice(5, 7);
   weeks.forEach((week, i) => {
-    const x = i * step;
-    const h = week.count > 0 ? Math.max(4, (week.count / max) * plotHeight) : 2;
-    parts.push(
-      `<rect x="${x.toFixed(1)}" y="${(baseline - h).toFixed(1)}" width="${barWidth.toFixed(1)}" height="${h.toFixed(1)}" fill="${week.count > 0 ? ink : line}"/>`
-    );
+    const x = PAD + i * step;
+    if (week.count > 0) {
+      const h = Math.max(6, (week.count / max) * plotHeight);
+      parts.push(slab(x, baseline - h, barWidth, h, i === peak ? red : orange));
+    } else {
+      parts.push(slab(x, baseline - 3, barWidth, 3, steel));
+    }
     const month = week.start.slice(5, 7);
     if (month !== previousMonth) {
-      parts.push(draw(months[Number(month) - 1], x, baseline + 28, 17, mid));
+      parts.push(draw(months[Number(month) - 1], x, baseline + 34, 20, silver));
       previousMonth = month;
     }
   });
   if (peak >= 0) {
     const label = `${max} in one week`;
-    const half = measure(label, 17) / 2;
-    const x = Math.min(W - half, Math.max(half, peak * step + barWidth / 2));
-    parts.push(draw(label, x, baseline - plotHeight - 12, 17, mid, "r", "middle"));
+    const half = measure(label, 20) / 2;
+    const center = PAD + peak * step + barWidth / 2 + plotHeight * slant;
+    const x = Math.min(W - PAD - half, Math.max(PAD + half, center));
+    parts.push(draw(label, x, baseline - plotHeight - 14, 20, white, "r", "middle"));
   }
 
-  const facts = [
-    [total, `${plural(total, "contribution")} in a year`],
-    [sumLast(90, days), "in the last 90 days"],
-    [activeDays, `active ${plural(activeDays, "day")}`],
-    [longestStreak, "longest streak, in days"],
-  ];
-  facts.forEach(([value, label], i) => {
-    parts.push(draw(value.toLocaleString("en-US"), i * 250, 284, 38, ink, "b"));
-    parts.push(draw(label, i * 250, 312, 18, mid));
-  });
-
   // Languages: one bar that always adds up to 100%.
-  parts.push(draw("Source code by language, notebooks not counted", 0, 368, 18, mid));
-  let x = 0;
-  let labelX = 0;
+  parts.push(draw("Source code by language, notebooks not counted", PAD, 488, 20, silver));
+  const barHeight = 28;
+  const usable = inner - barHeight * slant;
+  let x = PAD;
+  let labelX = PAD;
   languages.forEach(({ label, pct }, i) => {
-    const width = (W * pct) / 100;
-    parts.push(
-      `<rect x="${x.toFixed(1)}" y="386" width="${Math.max(1, width - 3).toFixed(1)}" height="14" fill="${ramp[i]}"/>`
-    );
+    const width = (usable * pct) / 100;
+    parts.push(slab(x, 510, Math.max(2, width - 5), barHeight, ramp[i]));
     x += width;
     const text = `${label} ${pct.toFixed(0)}%`;
-    parts.push(`<rect x="${labelX.toFixed(1)}" y="426" width="12" height="12" fill="${ramp[i]}"/>`);
-    parts.push(draw(text, labelX + 20, 438, 17, mid));
-    labelX += 20 + measure(text, 17) + 26;
+    parts.push(slab(labelX, 571, 16, 16, ramp[i]));
+    parts.push(draw(text, labelX + 28, 586, 20, white));
+    labelX += 28 + measure(text, 20) + 30;
   });
 
   const summary =
@@ -327,9 +343,7 @@ async function main() {
   const activity = { days: recentDays, total, activeDays, longestStreak, languages };
 
   fs.mkdirSync("profile", { recursive: true });
-  for (const [name, theme] of Object.entries(themes)) {
-    writeSvgSafe(path.join("profile", `activity-${name}.svg`), renderActivity(activity, theme));
-  }
+  writeSvgSafe(path.join("profile", "activity.svg"), renderActivity(activity));
 
   console.log(`Updated statistics for ${username}`);
   console.log(`Contributions in last 365 days: ${total}`);
@@ -338,8 +352,6 @@ async function main() {
   console.log(`Repositories analyzed: ${repositories.length}`);
   console.log("Languages:", languages.map(({ label, pct }) => `${label} ${pct.toFixed(1)}%`).join(", "));
 }
-
-export { themes };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main().catch((error) => {
