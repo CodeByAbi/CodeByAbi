@@ -2,9 +2,9 @@
 // trophy service is down, the script fails and the last good files stay in place.
 import fs from "node:fs";
 
-// rank=-? hides trophies that have not been earned yet.
+// rank=-%3F hides trophies that have not been earned yet.
 const url =
-  "https://trophy.ryglcloud.net/?username=CodeByAbi&theme=oldie&no-frame=true&no-bg=true&column=4&rank=-?";
+  "https://trophy.ryglcloud.net/?username=CodeByAbi&theme=oldie&no-frame=true&no-bg=true&column=4&rank=-%3F";
 
 const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
 const source = await response.text();
