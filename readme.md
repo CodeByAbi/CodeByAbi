@@ -105,7 +105,11 @@ A chat backend that answers from documents or from a database. PDF and FAQ datas
 
 <br><br>
 
-<img src="https://trophy.ryglcloud.net/?username=CodeByAbi&theme=onedark&no-frame=true&no-bg=true&column=4" alt="GitHub trophies" width="70%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/trophies-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/trophies-light.svg">
+  <img src="./profile/trophies-light.svg" alt="GitHub trophies" width="560">
+</picture>
 
 ## What I'm building toward
 

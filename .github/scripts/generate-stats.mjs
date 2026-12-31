@@ -11,6 +11,9 @@ const timezone = "Asia/Jakarta";
 // otherwise be counted as mine in the language breakdown.
 const vendoredRepositories = new Set(["Agent-Ops"]);
 
+// Notebook size is mostly saved output such as plots, so it says little about code.
+const ignoredLanguages = new Set(["Jupyter Notebook"]);
+
 const themes = {
   light: { ink: "#0a0a0a", mid: "#5c5c5c", line: "#b4b4b4", ramp: ["#0a0a0a", "#4a4a4a", "#7d7d7d", "#a6a6a6", "#c9c9c9", "#e2e2e2"] },
   dark: { ink: "#f5f5f5", mid: "#a0a0a0", line: "#555555", ramp: ["#f5f5f5", "#bdbdbd", "#8f8f8f", "#6a6a6a", "#4b4b4b", "#333333"] },
@@ -101,7 +104,7 @@ export function renderActivity({ days, total, activeDays, longestStreak, languag
   const { ink, mid, line, ramp } = theme;
   const { draw, measure, renderDefs } = createTypesetter();
   const W = 1000;
-  const H = 432;
+  const H = 460;
   const baseline = 190;
   const plotHeight = 140;
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -145,17 +148,18 @@ export function renderActivity({ days, total, activeDays, longestStreak, languag
   });
 
   // Languages: one bar that always adds up to 100%.
+  parts.push(draw("Source code by language, notebooks not counted", 0, 368, 18, mid));
   let x = 0;
   let labelX = 0;
   languages.forEach(({ label, pct }, i) => {
     const width = (W * pct) / 100;
     parts.push(
-      `<rect x="${x.toFixed(1)}" y="358" width="${Math.max(1, width - 3).toFixed(1)}" height="14" fill="${ramp[i]}"/>`
+      `<rect x="${x.toFixed(1)}" y="386" width="${Math.max(1, width - 3).toFixed(1)}" height="14" fill="${ramp[i]}"/>`
     );
     x += width;
     const text = `${label} ${pct.toFixed(0)}%`;
-    parts.push(`<rect x="${labelX.toFixed(1)}" y="398" width="12" height="12" fill="${ramp[i]}"/>`);
-    parts.push(draw(text, labelX + 20, 410, 17, mid));
+    parts.push(`<rect x="${labelX.toFixed(1)}" y="426" width="12" height="12" fill="${ramp[i]}"/>`);
+    parts.push(draw(text, labelX + 20, 438, 17, mid));
     labelX += 20 + measure(text, 17) + 26;
   });
 
@@ -305,6 +309,7 @@ async function main() {
   for (const repo of repositories) {
     for (const edge of repo.languages.edges) {
       const name = edge.node.name;
+      if (ignoredLanguages.has(name)) continue;
       languageTotals.set(name, (languageTotals.get(name) ?? 0) + edge.size);
       totalBytes += edge.size;
     }
