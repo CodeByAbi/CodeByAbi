@@ -3,8 +3,6 @@
   <img src="./profile/hero/hero.gif" alt="Abira Wisnunggal, AI Engineer. Building Intelligent Systems. A sculpture of ochre data cubes, a blue ring around a red sphere, and a dark frame, standing on a drawn grid." width="100%">
 </picture>
 
-**Abira Wisnunggal**, AI Engineer. Building Intelligent Systems.
-
 ## 01 / PROFILE
 
 I build LLM applications, mostly retrieval-augmented generation, Text-to-SQL, and document processing, plus the backend that keeps them running. I'm an AI Engineer Intern at Indonesia's National Research and Innovation Agency (BRIN) and a final-year Data Science student at Nusa Mandiri University.
