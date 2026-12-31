@@ -15,12 +15,12 @@ const vendoredRepositories = new Set(["Agent-Ops"]);
 const ignoredLanguages = new Set(["Jupyter Notebook"]);
 
 const themes = {
-  light: { ink: "#0a0a0a", mid: "#5c5c5c", line: "#b4b4b4", ramp: ["#0a0a0a", "#4a4a4a", "#7d7d7d", "#a6a6a6", "#c9c9c9", "#e2e2e2"] },
-  dark: { ink: "#f5f5f5", mid: "#a0a0a0", line: "#555555", ramp: ["#f5f5f5", "#bdbdbd", "#8f8f8f", "#6a6a6a", "#4b4b4b", "#333333"] },
+  light: { ink: "#171B22", mid: "#5B5F67", line: "#C9C6BA", accent: "#E45745", ramp: ["#171B22", "#2864DC", "#E6B84A", "#43866B", "#E45745", "#C9C6BA"] },
+  dark: { ink: "#F5F4EF", mid: "#A6A8A6", line: "#4A4F58", accent: "#EE6D5C", ramp: ["#F5F4EF", "#6A96F0", "#E6B84A", "#5FAA8C", "#EE6D5C", "#5B616B"] },
 };
 
-// Outlined Mona Sans, produced by build-identity.py. GitHub blocks web fonts in
-// README images, so text is drawn as paths to match the hero and the pipeline.
+// Outlined Inter, produced by artwork/design.py. GitHub blocks web fonts in
+// README images, so text is drawn as paths to match the rest of the artwork.
 const glyphs = JSON.parse(
   fs.readFileSync(new URL("./glyphs.json", import.meta.url), "utf8")
 );
@@ -101,7 +101,7 @@ function toWeeks(days) {
 const plural = (n, word) => `${word}${n === 1 ? "" : "s"}`;
 
 export function renderActivity({ days, total, activeDays, longestStreak, languages }, theme) {
-  const { ink, mid, line, ramp } = theme;
+  const { ink, mid, line, accent, ramp } = theme;
   const { draw, measure, renderDefs } = createTypesetter();
   const W = 1000;
   const H = 460;
@@ -121,7 +121,7 @@ export function renderActivity({ days, total, activeDays, longestStreak, languag
     const x = i * step;
     const h = week.count > 0 ? Math.max(4, (week.count / max) * plotHeight) : 2;
     parts.push(
-      `<rect x="${x.toFixed(1)}" y="${(baseline - h).toFixed(1)}" width="${barWidth.toFixed(1)}" height="${h.toFixed(1)}" fill="${week.count > 0 ? ink : line}"/>`
+      `<rect x="${x.toFixed(1)}" y="${(baseline - h).toFixed(1)}" width="${barWidth.toFixed(1)}" height="${h.toFixed(1)}" fill="${week.count === 0 ? line : i === peak ? accent : ink}"/>`
     );
     const month = week.start.slice(5, 7);
     if (month !== previousMonth) {
