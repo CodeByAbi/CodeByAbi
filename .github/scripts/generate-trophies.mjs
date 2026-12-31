@@ -1,4 +1,4 @@
-// Saves the GitHub trophies as greyscale SVGs for light and dark mode. If the
+// Saves the GitHub trophies as ink-on-paper SVGs for light and dark mode. If the
 // trophy service is down, the script fails and the last good files stay in place.
 import fs from "node:fs";
 
@@ -21,12 +21,15 @@ const luminance = (hex) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-const recolor = (tone) =>
+// Map each tone onto a line between two palette colours, darkest source tone first.
+const recolor = (from, to) =>
   source.replace(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi, (_, hex) => {
-    const value = Math.round(tone(luminance(hex))).toString(16).padStart(2, "0");
-    return `#${value.repeat(3)}`;
+    const k = luminance(hex) / 255;
+    return "#" + from.map((v, i) => Math.round(v + (to[i] - v) * k).toString(16).padStart(2, "0")).join("");
   });
 
-fs.writeFileSync("profile/trophies-light.svg", recolor((l) => l * 0.92));
-fs.writeFileSync("profile/trophies-dark.svg", recolor((l) => 245 - l * 0.8));
+const INK = [0x17, 0x1b, 0x22];
+const PAPER = [0xf5, 0xf4, 0xef];
+fs.writeFileSync("profile/trophies-light.svg", recolor(INK, [0xe3, 0xe1, 0xd8]));
+fs.writeFileSync("profile/trophies-dark.svg", recolor(PAPER, [0x2f, 0x34, 0x3c]));
 console.log("Updated trophies.");
